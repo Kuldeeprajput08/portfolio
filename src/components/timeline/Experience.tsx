@@ -73,9 +73,7 @@ export default function Experience() {
                 onClick={() => selectChapter(idx)}
                 className={`group relative min-w-[230px] flex-1 border-r border-[#d8d6ce] p-5 text-left transition-colors last:border-r-0 sm:min-w-[250px] ${
                   active
-                    ? c.current
-                      ? "bg-[#101522] text-[#f4f5f7]"
-                      : "bg-[#151515] text-[#f4f5f7]"
+                    ? "bg-[#101522] text-[#f4f5f7]"
                     : "bg-[#faf9f5] text-[#151515] hover:bg-[#f3f1ea]"
                 }`}
               >
@@ -124,41 +122,29 @@ export default function Experience() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
             transition={{ duration: 0.28 }}
-            className={`grid gap-10 border p-6 sm:p-10 lg:grid-cols-[0.9fr_1.1fr] ${
-              chapter.current
-                ? "border-[#101522] bg-[#101522] text-[#f4f5f7]"
-                : "border-[#d8d6ce] bg-[#f3f1ea] text-[#151515]"
-            }`}
+            className="grid gap-10 border border-[#101522] bg-[#101522] p-6 text-[#f4f5f7] sm:p-10 lg:grid-cols-[0.9fr_1.1fr]"
           >
             <div>
               <div className="mono flex flex-wrap items-center gap-3 text-[10px] uppercase tracking-[0.2em]">
-                <span className={chapter.current ? "text-[#c8f169]" : "text-[#315bff]"}>
+                <span className={chapter.current ? "text-[#c8f169]" : "text-[#6f91ff]"}>
                   Chapter {chapter.num} · {chapter.label}
                 </span>
-                <span className={chapter.current ? "text-[#9a9eaa]" : "text-[#6e6d68]"}>
+                <span className="text-[#9a9eaa]">
                   / {chapter.kind}
                 </span>
               </div>
 
-              <p
-                className={`display mt-5 text-[clamp(2.2rem,5vw,3.8rem)] font-medium leading-[0.95] ${
-                  chapter.current ? "text-[#f4f5f7]" : "text-[#151515]"
-                }`}
-              >
+              <p className="display mt-5 text-[clamp(2.2rem,5vw,3.8rem)] font-medium leading-[0.95] text-[#f4f5f7]">
                 {chapter.period}
               </p>
 
               <h3 className="mt-5 text-xl font-semibold sm:text-2xl">{chapter.title}</h3>
-              <p
-                className={`mt-1 text-sm ${
-                  chapter.current ? "text-[#6f91ff]" : "text-[#315bff]"
-                }`}
-              >
+              <p className="mt-1 text-sm text-[#6f91ff]">
                 {chapter.org}
               </p>
 
               {chapter.note && (
-                <p className="mono mt-5 border-l-2 border-[#315bff] pl-3 text-[10px] leading-relaxed text-[#6e6d68]">
+                <p className="mono mt-5 border-l-2 border-[#6f91ff] pl-3 text-[10px] leading-relaxed text-[#b8bcc7]">
                   {chapter.note}
                 </p>
               )}
@@ -166,23 +152,19 @@ export default function Experience() {
 
             <div className="flex flex-col justify-between">
               <div>
-                <p
-                  className={`text-base leading-relaxed ${
-                    chapter.current ? "text-[#c8ccd6]" : "text-[#292929]"
-                  }`}
-                >
+                <p className="text-base leading-relaxed text-[#c8ccd6]">
                   {chapter.summary}
                 </p>
                 <ul className="mt-6 space-y-2.5 text-sm">
                   {chapter.highlights.map((h) => (
                     <li key={h} className="flex gap-3">
                       <span
-                        className={chapter.current ? "text-[#c8f169]" : "text-[#315bff]"}
+                        className={chapter.current ? "text-[#c8f169]" : "text-[#6f91ff]"}
                         aria-hidden
                       >
                         →
                       </span>
-                      <span className={chapter.current ? "text-[#e0e3eb]" : "text-[#292929]"}>
+                      <span className="text-[#e0e3eb]">
                         {h}
                       </span>
                     </li>
@@ -190,16 +172,12 @@ export default function Experience() {
                 </ul>
               </div>
 
-              <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-current/15 pt-5">
+              <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-white/15 pt-5">
                 <div className="flex flex-wrap gap-2">
                   {chapter.tech.map((t) => (
                     <span
                       key={t}
-                      className={`mono border px-2.5 py-1 text-[10px] uppercase tracking-[0.12em] ${
-                        chapter.current
-                          ? "border-white/20 text-[#9a9eaa]"
-                          : "border-[#d8d6ce] bg-[#faf9f5] text-[#292929]"
-                      }`}
+                      className="mono border border-white/20 px-2.5 py-1 text-[10px] uppercase tracking-[0.12em] text-[#b8bcc7]"
                     >
                       {t}
                     </span>
@@ -209,7 +187,7 @@ export default function Experience() {
                   <Link
                     href={chapter.link.href}
                     className={`mono text-xs uppercase tracking-[0.16em] underline underline-offset-4 ${
-                      chapter.current ? "text-[#c8f169]" : "text-[#315bff]"
+                      chapter.current ? "text-[#c8f169]" : "text-[#6f91ff]"
                     }`}
                   >
                     {chapter.link.label} ↗
