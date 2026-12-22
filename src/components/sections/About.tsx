@@ -6,7 +6,7 @@ export default function About() {
     <section
       id="about"
       data-liquid-theme="paper"
-      className="surface-paper swiss-grid-light relative border-b border-[#d8d6ce] px-6 py-24 sm:py-32"
+      className="surface-paper relative border-b border-[#d8d6ce] px-6 py-24 sm:py-32"
     >
       <div className="relative z-10 mx-auto max-w-[1440px]">
         {/* Section index row */}
