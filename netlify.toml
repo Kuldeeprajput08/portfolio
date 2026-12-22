@@ -6,7 +6,7 @@
   for = "/Kuldeep_Rajput_Resume.pdf"
   [headers.values]
     Content-Type = "application/pdf"
-    Cache-Control = "public, max-age=3600"
+    Cache-Control = "public, max-age=0, must-revalidate"
 
 [[headers]]
   for = "/*.webp"

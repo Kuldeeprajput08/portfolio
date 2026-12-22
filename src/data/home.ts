@@ -109,7 +109,7 @@ export const resumeData = {
   phone: "+91 7017186491",
   email: "work.kuldeeprajput08@gmail.com",
   location: "India",
-  pdfPath: "/Kuldeep_Rajput_Resume.pdf",
+  pdfPath: "/Kuldeep_Rajput_Resume.pdf?v=2",
   github: "https://github.com/Kuldeeprajput08",
   linkedin: "https://www.linkedin.com/in/kuldeep-rajput08/",
   summary:
