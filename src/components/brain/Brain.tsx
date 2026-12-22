@@ -25,13 +25,13 @@ function surface(d: THREE.Vector3, side: number) {
   return { p, fold };
 }
 
-// Region directions + exact portfolio-F rainbow category colours
+// Region directions on the FRONT-facing (+1) hemisphere so no region hides behind the brain
 const regionDirs: Record<RegionId, [number, number, number, number]> = {
-  experience: [1, 0.72, 0.32, 0.72],
-  erpica: [1, 0.68, 0.66, 0.05],
-  tech: [1, 0.88, -0.18, 0.18],
-  projects: [1, 0.78, 0.14, -0.68],
-  identity: [-1, 0.55, 0.52, -0.28],
+  experience: [1, 0.76, 0.28, 0.78],   // Frontal lobe (front-left in view)
+  erpica:     [1, 0.68, 0.72, 0.12],   // Parietal dome (top-center)
+  tech:       [1, 0.94, -0.18, 0.24],  // Temporal lobe (middle-lower)
+  projects:   [1, 0.78, 0.16, -0.74],  // Occipital lobe (back-right in view)
+  identity:   [1, 0.82, -0.34, -0.42], // Lower occipital / cerebellum edge (clearly visible front!)
 };
 
 const regionColors: Record<RegionId, string> = {
@@ -54,9 +54,9 @@ function computeNodePositions() {
   return neuralNodes.map((n) => {
     const k = counts[n.region]++;
     const [side, rx, ry, rz] = regionDirs[n.region];
-    // Spread siblings cleanly across the region patch
-    const dy = [0, -0.3, 0.28, -0.16, 0.36, -0.38, 0.18, 0.02][k % 8];
-    const dz = [0, 0.26, -0.26, -0.44, 0.2, -0.12, 0.44, -0.08][k % 8];
+    // Wider, non-overlapping fan offsets across each region patch
+    const dy = [0.06, -0.26, 0.28, -0.06, -0.38, 0.26, -0.2, 0.08][k % 8];
+    const dz = [0.04, 0.34, -0.3, -0.48, 0.16, 0.36, -0.22, 0.5][k % 8];
     const d = new THREE.Vector3(side * rx, ry + dy, rz + dz).normalize();
     return surface(d, side).p.multiplyScalar(1.06);
   });
@@ -415,8 +415,8 @@ export default function Brain({ className = "" }: { className?: string }) {
                   }}
                 />
                 <span
-                  className={`whitespace-nowrap rounded bg-[#05070d]/80 px-1.5 py-0.5 text-[10px] text-[#f4f5f7] group-hover:inline group-focus-visible:inline ${
-                    n.important || isActive ? "inline" : "hidden sm:inline"
+                  className={`whitespace-nowrap rounded bg-[#05070d]/85 px-1.5 py-0.5 text-[10px] text-[#f4f5f7] group-hover:inline group-focus-visible:inline ${
+                    lit ? (isActive ? "inline" : "hidden") : n.important ? "hidden sm:inline" : "hidden"
                   }`}
                 >
                   {n.shortLabel || n.label}
