@@ -155,6 +155,9 @@ export default function LiquidMetalBg({ theme = "obsidian" }: { theme?: LiquidTh
     let gl: WebGLRenderingContext | null = null;
     let prog: WebGLProgram | null = null;
     let buf: WebGLBuffer | null = null;
+    let uRes: WebGLUniformLocation | null = null;
+    let uTime: WebGLUniformLocation | null = null;
+    let uMouse: WebGLUniformLocation | null = null;
     let raf = 0;
     let visible = false;
     let mx = 0.6;
@@ -162,13 +165,11 @@ export default function LiquidMetalBg({ theme = "obsidian" }: { theme?: LiquidTh
     let tx = mx;
     let ty = my;
 
-    const cleanupGL = () => {
+    const destroyGL = () => {
       cancelAnimationFrame(raf);
       if (gl) {
         if (buf) gl.deleteBuffer(buf);
         if (prog) gl.deleteProgram(prog);
-        // Free WebGL context cleanly when off-screen so browser never hits context cap
-        gl.getExtension("WEBGL_lose_context")?.loseContext();
       }
       gl = null;
       prog = null;
@@ -176,46 +177,59 @@ export default function LiquidMetalBg({ theme = "obsidian" }: { theme?: LiquidTh
     };
 
     const initGL = () => {
-      if (gl) return;
-      gl = canvas.getContext("webgl", { alpha: false, antialias: false, powerPreference: "high-performance" });
-      if (!gl) return;
+      if (gl) return true;
+      const ctx = canvas.getContext("webgl", {
+        alpha: false,
+        antialias: false,
+        preserveDrawingBuffer: true, // keep last crisp frame painted when pausing off-screen
+        powerPreference: "high-performance",
+      });
+      if (!ctx) return false;
+      gl = ctx;
 
       const compile = (type: number, src: string) => {
-        const sh = gl!.createShader(type)!;
-        gl!.shaderSource(sh, src);
-        gl!.compileShader(sh);
-        if (!gl!.getShaderParameter(sh, gl!.COMPILE_STATUS)) { gl!.deleteShader(sh); return null; }
+        const sh = ctx.createShader(type)!;
+        ctx.shaderSource(sh, src);
+        ctx.compileShader(sh);
+        if (!ctx.getShaderParameter(sh, ctx.COMPILE_STATUS)) {
+          ctx.deleteShader(sh);
+          return null;
+        }
         return sh;
       };
-      const vs = compile(gl.VERTEX_SHADER, VERT);
-      const fs = compile(gl.FRAGMENT_SHADER, FRAG);
-      if (!vs || !fs) { cleanupGL(); return; }
+      const vs = compile(ctx.VERTEX_SHADER, VERT);
+      const fs = compile(ctx.FRAGMENT_SHADER, FRAG);
+      if (!vs || !fs) { destroyGL(); return false; }
 
-      prog = gl.createProgram()!;
-      gl.attachShader(prog, vs);
-      gl.attachShader(prog, fs);
-      gl.linkProgram(prog);
-      gl.deleteShader(vs);
-      gl.deleteShader(fs);
-      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { cleanupGL(); return; }
+      prog = ctx.createProgram()!;
+      ctx.attachShader(prog, vs);
+      ctx.attachShader(prog, fs);
+      ctx.linkProgram(prog);
+      ctx.deleteShader(vs);
+      ctx.deleteShader(fs);
+      if (!ctx.getProgramParameter(prog, ctx.LINK_STATUS)) { destroyGL(); return false; }
 
-      gl.useProgram(prog);
-      buf = gl.createBuffer();
-      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
-      const posLoc = gl.getAttribLocation(prog, "position");
-      gl.enableVertexAttribArray(posLoc);
-      gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
+      ctx.useProgram(prog);
+      buf = ctx.createBuffer();
+      ctx.bindBuffer(ctx.ARRAY_BUFFER, buf);
+      ctx.bufferData(ctx.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), ctx.STATIC_DRAW);
+      const posLoc = ctx.getAttribLocation(prog, "position");
+      ctx.enableVertexAttribArray(posLoc);
+      ctx.vertexAttribPointer(posLoc, 2, ctx.FLOAT, false, 0, 0);
 
-      gl.uniform3f(gl.getUniformLocation(prog, "u_base"), ...tCfg.base);
-      gl.uniform3f(gl.getUniformLocation(prog, "u_mid"), ...tCfg.mid);
-      gl.uniform3f(gl.getUniformLocation(prog, "u_sheen"), ...tCfg.sheen);
-      gl.uniform3f(gl.getUniformLocation(prog, "u_spec"), ...tCfg.spec);
-      gl.uniform1f(gl.getUniformLocation(prog, "u_specAmt"), tCfg.specAmt);
-      gl.uniform1f(gl.getUniformLocation(prog, "u_leftDim"), tCfg.leftDim);
+      uRes = ctx.getUniformLocation(prog, "u_res");
+      uTime = ctx.getUniformLocation(prog, "u_time");
+      uMouse = ctx.getUniformLocation(prog, "u_mouse");
+
+      ctx.uniform3f(ctx.getUniformLocation(prog, "u_base"), ...tCfg.base);
+      ctx.uniform3f(ctx.getUniformLocation(prog, "u_mid"), ...tCfg.mid);
+      ctx.uniform3f(ctx.getUniformLocation(prog, "u_sheen"), ...tCfg.sheen);
+      ctx.uniform3f(ctx.getUniformLocation(prog, "u_spec"), ...tCfg.spec);
+      ctx.uniform1f(ctx.getUniformLocation(prog, "u_specAmt"), tCfg.specAmt);
+      ctx.uniform1f(ctx.getUniformLocation(prog, "u_leftDim"), tCfg.leftDim);
 
       resize();
-      draw(performance.now());
+      return true;
     };
 
     const resize = () => {
@@ -235,9 +249,9 @@ export default function LiquidMetalBg({ theme = "obsidian" }: { theme?: LiquidTh
       cancelAnimationFrame(raf);
       mx += (tx - mx) * 0.05;
       my += (ty - my) * 0.05;
-      gl.uniform2f(gl.getUniformLocation(prog, "u_res"), canvas.width, canvas.height);
-      gl.uniform1f(gl.getUniformLocation(prog, "u_time"), reduce ? 12.0 : now * 0.001);
-      gl.uniform2f(gl.getUniformLocation(prog, "u_mouse"), mx, my);
+      gl.uniform2f(uRes, canvas.width, canvas.height);
+      gl.uniform1f(uTime, reduce ? 12.0 : now * 0.001);
+      gl.uniform2f(uMouse, mx, my);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       if (visible && !reduce) raf = requestAnimationFrame(draw);
     };
@@ -248,28 +262,49 @@ export default function LiquidMetalBg({ theme = "obsidian" }: { theme?: LiquidTh
       ty = 1.0 - (e.clientY - r.top) / Math.max(1, r.height);
     };
 
+    // Keep WebGL context alive permanently — only pause/resume rAF off-screen (0% CPU, instant frame on scroll back!)
     const io = new IntersectionObserver(
       ([entry]) => {
         visible = entry.isIntersecting;
-        if (visible) initGL();
-        else cleanupGL();
+        if (visible) {
+          if (initGL()) draw(performance.now());
+        } else {
+          cancelAnimationFrame(raf);
+        }
       },
-      { rootMargin: "160px 0px" },
+      { rootMargin: "320px 0px" },
     );
 
     const ro = new ResizeObserver(() => {
       if (gl) { resize(); draw(performance.now()); }
     });
 
+    const onContextLost = (e: Event) => {
+      e.preventDefault();
+      cancelAnimationFrame(raf);
+      gl = null;
+      prog = null;
+      buf = null;
+    };
+    const onContextRestored = () => {
+      if (initGL()) draw(performance.now());
+    };
+
+    initGL();
+    draw(performance.now());
     io.observe(canvas);
     ro.observe(canvas);
+    canvas.addEventListener("webglcontextlost", onContextLost);
+    canvas.addEventListener("webglcontextrestored", onContextRestored);
     window.addEventListener("pointermove", onMove, { passive: true });
 
     return () => {
       io.disconnect();
       ro.disconnect();
+      canvas.removeEventListener("webglcontextlost", onContextLost);
+      canvas.removeEventListener("webglcontextrestored", onContextRestored);
       window.removeEventListener("pointermove", onMove);
-      cleanupGL();
+      destroyGL();
     };
   }, [theme]);
 
