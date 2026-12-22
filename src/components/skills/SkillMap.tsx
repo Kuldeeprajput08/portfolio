@@ -8,7 +8,6 @@ import {
   type Maturity,
   type ProjectKey,
 } from "@/data/skills";
-import LiquidMetalBg from "../hero/LiquidMetalBg";
 
 const maturityStyle: Record<Maturity, string> = {
   "Role / Work": "border-[#c8f169]/60 text-[#c8f169]",
@@ -47,9 +46,9 @@ export default function SkillMap() {
   return (
     <section
       id="skills"
+      data-liquid-theme="paper"
       className="surface-paper swiss-grid-light relative border-b border-[#d8d6ce] px-6 py-24 sm:py-32"
     >
-      <LiquidMetalBg theme="paper" />
       <div className="relative z-10 mx-auto max-w-[1440px]">
         <div className="mono mb-10 flex flex-wrap items-center justify-between gap-4 border-b border-[#d8d6ce] pb-4 text-[10px] uppercase tracking-[0.22em] text-[#6e6d68]">
           <span className="flex items-center gap-3">

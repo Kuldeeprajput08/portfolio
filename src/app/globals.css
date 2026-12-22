@@ -84,6 +84,11 @@ body {
   --surface-muted: var(--grey-dark);
 }
 
+/* Once the single global WebGL liquid canvas draws its first frame, let sections turn transparent */
+html[data-liquid-ready="true"] [data-liquid-theme] {
+  background-color: transparent !important;
+}
+
 /* Subtle Swiss editorial drafting grid overlaid via ::before so liquid texture always shows through */
 .swiss-grid-dark,
 .swiss-grid-light {

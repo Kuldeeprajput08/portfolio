@@ -10,7 +10,6 @@ import { PlannerDemo, JobDemo } from "./Demos";
 import SkillMap from "../skills/SkillMap";
 import Diagrams from "../diagrams/Diagrams";
 import Contact from "./Contact";
-import LiquidMetalBg from "../hero/LiquidMetalBg";
 
 export default function Sections() {
   const [erpStep, setErpStep] = useState(0);
@@ -37,9 +36,9 @@ export default function Sections() {
       {/* ── PROJECT 01 · ERPICA (Midnight Navy Enterprise Showcase) ─────── */}
       <section
         id="projects"
+        data-liquid-theme="navy"
         className="surface-navy swiss-grid-dark scroll-mt-16 border-b border-white/10 px-6 py-24 sm:py-32"
       >
-        <LiquidMetalBg theme="navy" />
         <div id="erpica" className="relative z-10 mx-auto max-w-[1440px]">
           <div className="mono mb-10 flex flex-wrap items-center justify-between gap-4 border-b border-white/12 pb-4 text-[10px] uppercase tracking-[0.22em] text-[#9a9eaa]">
             <span className="flex items-center gap-3">
@@ -189,9 +188,9 @@ export default function Sections() {
       {/* ── PROJECT 02 · PLANORA (Editorial Paper Productivity Space) ───── */}
       <section
         id="planora"
+        data-liquid-theme="paper"
         className="surface-paper swiss-grid-light scroll-mt-16 border-b border-[#d8d6ce] px-6 py-24 sm:py-32"
       >
-        <LiquidMetalBg theme="paper" />
         <div className="relative z-10 mx-auto max-w-[1440px]">
           <div className="grid items-end gap-10 border-b border-[#d8d6ce] pb-10 lg:grid-cols-[1.1fr_0.9fr]">
             <div>
@@ -256,9 +255,9 @@ export default function Sections() {
       {/* ── PROJECT 03 · JOBSURGE (Deep Navy Intelligence Space) ────────── */}
       <section
         id="jobsurge"
+        data-liquid-theme="deep"
         className="surface-deep swiss-grid-dark scroll-mt-16 border-b border-white/10 px-6 py-24 sm:py-32"
       >
-        <LiquidMetalBg theme="deep" />
         <div className="relative z-10 mx-auto max-w-[1440px]">
           <div className="grid items-end gap-10 border-b border-white/12 pb-10 lg:grid-cols-[0.85fr_1.15fr]">
             <dl className="order-2 grid grid-cols-2 gap-6 lg:order-1">

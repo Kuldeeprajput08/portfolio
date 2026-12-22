@@ -1,14 +1,13 @@
 "use client";
 import { motion } from "framer-motion";
-import LiquidMetalBg from "../hero/LiquidMetalBg";
 
 export default function About() {
   return (
     <section
       id="about"
+      data-liquid-theme="paper"
       className="surface-paper swiss-grid-light relative border-b border-[#d8d6ce] px-6 py-24 sm:py-32"
     >
-      <LiquidMetalBg theme="paper" />
       <div className="relative z-10 mx-auto max-w-[1440px]">
         {/* Section index row */}
         <div className="mono mb-12 flex flex-wrap items-center justify-between gap-4 border-b border-[#d8d6ce] pb-4 text-[10px] uppercase tracking-[0.22em] text-[#6e6d68]">

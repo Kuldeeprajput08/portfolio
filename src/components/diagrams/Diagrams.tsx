@@ -1,7 +1,6 @@
 "use client";
 import { useState } from "react";
 import { diagrams } from "@/data/diagrams";
-import LiquidMetalBg from "../hero/LiquidMetalBg";
 
 export default function Diagrams() {
   const [diagIdx, setDiagIdx] = useState(0);
@@ -12,9 +11,9 @@ export default function Diagrams() {
   return (
     <section
       id="engineering"
+      data-liquid-theme="navy"
       className="surface-navy swiss-grid-dark relative border-b border-white/10 px-6 py-24 sm:py-32"
     >
-      <LiquidMetalBg theme="navy" />
       <div className="relative z-10 mx-auto max-w-[1440px]">
         <div className="mono mb-10 flex flex-wrap items-center justify-between gap-4 border-b border-white/12 pb-4 text-[10px] uppercase tracking-[0.22em] text-[#9a9eaa]">
           <span className="flex items-center gap-3">
