@@ -2,17 +2,17 @@
 import { useState } from "react";
 
 const shots = [
-  ["dashboard", "Dashboard", "Study plan, subject progress, streak and overall progress.", 800, 363],
-  ["tasks", "Tasks", "Tasks with priority, due date and subject, plus a plant that grows as you finish them.", 800, 360],
-  ["progress", "Progress", "Task completion by subject and overall status.", 800, 364],
-  ["achievements", "Achievements", "Ranks, badges and points, filtered by category.", 800, 360],
-  ["login", "Login", "Email and password sign-in.", 800, 359],
+  ["dashboard", "Dashboard", "Study plan, subject progress, streak and overall progress.", 2880, 1520],
+  ["tasks", "Tasks", "Tasks with priority, due date and subject, plus a plant that grows as you finish them.", 2880, 1440],
+  ["progress", "Progress", "Task completion by subject and overall status.", 2880, 1440],
+  ["achievements", "Achievements", "Ranks, badges and points, filtered by category.", 2880, 1440],
+  ["login", "Login", "Email and password sign-in.", 2880, 1440],
 ] as const;
 
 export default function PlanoraShots() {
   const [i, setI] = useState(0);
   const [id, label, note, w, h] = shots[i];
-  const src = `/planora/${id}.webp`;
+  const src = `/planora/${id}.png`;
 
   const zoom = () =>
     dispatchEvent(
