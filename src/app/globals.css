@@ -1,0 +1,171 @@
+@import "tailwindcss";
+
+:root {
+  /* Light — Swiss Editorial Palette */
+  --paper: #f3f1ea;
+  --warm-white: #faf9f5;
+  --ink: #151515;
+  --graphite: #292929;
+  --grey-light: #6e6d68;
+  --rule: #d8d6ce;
+
+  /* Dark — Futuristic Technical Palette */
+  --navy: #101522;
+  --deep-navy: #151d30;
+  --charcoal: #1c202a;
+  --soft-white: #f4f5f7;
+  --grey-dark: #9a9eaa;
+  --dark-rule: rgba(244, 245, 247, 0.13);
+
+  /* Accents — Controlled Restraint */
+  --cobalt: #315bff;
+  --cobalt-soft: #6f91ff;
+  --lime: #c8f169;
+
+  color-scheme: light dark;
+}
+
+html {
+  scroll-behavior: smooth;
+  background: var(--navy);
+}
+
+body {
+  font-family: "Inter Variable", system-ui, sans-serif;
+  background: var(--navy);
+  color: var(--ink);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+.display {
+  font-family: "Space Grotesk Variable", sans-serif;
+  letter-spacing: -0.04em;
+}
+
+.mono {
+  font-family: "JetBrains Mono Variable", monospace;
+}
+
+/* Explicit Swiss Editorial Surface Helpers */
+.surface-paper {
+  background: var(--paper);
+  color: var(--ink);
+  --surface-rule: var(--rule);
+  --surface-muted: var(--grey-light);
+}
+
+.surface-warm {
+  background: var(--warm-white);
+  color: var(--ink);
+  --surface-rule: var(--rule);
+  --surface-muted: var(--grey-light);
+}
+
+.surface-navy {
+  background: var(--navy);
+  color: var(--soft-white);
+  --surface-rule: var(--dark-rule);
+  --surface-muted: var(--grey-dark);
+}
+
+.surface-deep {
+  background: var(--deep-navy);
+  color: var(--soft-white);
+  --surface-rule: var(--dark-rule);
+  --surface-muted: var(--grey-dark);
+}
+
+/* Subtle Swiss editorial drafting grid */
+.swiss-grid-dark {
+  background-image:
+    linear-gradient(rgba(244, 245, 247, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(244, 245, 247, 0.03) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+.swiss-grid-light {
+  background-image:
+    linear-gradient(rgba(21, 21, 21, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(21, 21, 21, 0.04) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+/* Strict unmodified screenshot & portrait preservation */
+.raw-asset {
+  object-fit: contain;
+  filter: none !important;
+  mix-blend-mode: normal !important;
+}
+
+/* Accessible focus outlines */
+:focus-visible {
+  outline: 2px solid var(--cobalt);
+  outline-offset: 3px;
+}
+
+section {
+  scroll-margin-top: 4rem;
+}
+
+/* Hide scrollbars cleanly for horizontal career rail where needed */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Clean custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--navy);
+}
+::-webkit-scrollbar-thumb {
+  background: #2b3245;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--cobalt);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Printable CV modal */
+@media print {
+  header,
+  main,
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #fff !important;
+    color: #111 !important;
+  }
+  dialog#resume-dialog[open] {
+    display: block !important;
+    position: static !important;
+    width: 100% !important;
+    max-width: none !important;
+    border: none !important;
+    background: #fff !important;
+    color: #111 !important;
+    padding: 0 !important;
+  }
+  dialog#resume-dialog * {
+    color: #111 !important;
+    border-color: #ccc !important;
+  }
+}
