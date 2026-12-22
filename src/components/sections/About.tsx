@@ -30,7 +30,7 @@ export default function About() {
           >
             <div className="border border-[#d8d6ce] bg-[#faf9f5] p-2">
               <img
-                src="/kuldeep-portrait.jpg"
+                src="/kuldeep-portrait.jpg?v=2"
                 alt="Portrait of Kuldeep Rajput"
                 className="raw-asset block h-auto w-full"
               />
