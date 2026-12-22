@@ -55,10 +55,10 @@ export default function About() {
             </motion.h2>
 
             <div className="mt-10 grid max-w-4xl gap-8 border-t border-[#d8d6ce] pt-8 md:grid-cols-2">
-              <p className="text-base leading-relaxed text-[#292929]">
+              <p className="text-base font-medium leading-relaxed text-[#0f0f0f]">
                 I am Kuldeep Rajput, a software developer interested in building practical web applications, reliable backend systems, and interconnected software experiences.
               </p>
-              <p className="text-base leading-relaxed text-[#4f4e4a]">
+              <p className="text-base font-medium leading-relaxed text-[#0f0f0f]">
                 My path spans Computer Science education (B.Tech, 2019–2023), a focused period of UPSC preparation that strengthened discipline, consistency and analytical thinking, backend engineering experience, and my current work on enterprise HRMS software at Temflo Systems Private Limited.
               </p>
             </div>
