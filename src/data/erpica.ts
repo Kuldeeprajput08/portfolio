@@ -39,19 +39,27 @@ export const erpicaWorkflow = [
 
 export const roles = {
   Employee: {
-    note: "Punch in, month calendar and attendance summary. Original screenshot with test data.",
-    shots: [{ id: "attendance", label: "Attendance & Punch View" }],
+    note: "Punch in, month calendar, daily status, leave and sign-in. Cropped screenshots with test data.",
+    shots: [
+      { id: "my-attendance", file: "my-attendance.png", label: "My Attendance & Punch View" },
+      { id: "daily-status", file: "daily-status.png", label: "Daily Status & Calendar" },
+      { id: "my-leave", file: "my-leave.png", label: "My Leave" },
+      { id: "login", file: "login.jpg", label: "Login Screen" },
+    ],
   },
   Manager: {
     note: "Team view for a selected date. Approval screens were not captured.",
-    shots: [{ id: "team", label: "Team Attendance View" }],
+    shots: [{ id: "team", file: "team.webp", label: "Team Attendance View" }],
   },
   "HR / Admin": {
-    note: "Status codes, attendance settings and request configuration forms.",
+    note: "Attendance dashboard, leave types, policies, status codes, settings and request forms.",
     shots: [
-      { id: "status", label: "Status Codes" },
-      { id: "settings", label: "Attendance Settings" },
-      { id: "requests", label: "Request Forms" },
+      { id: "attendance-admin", file: "attendance-admin.png", label: "Attendance Dashboard & Late Trend" },
+      { id: "leave-types", file: "leave-types.png", label: "Leave Types & Country Templates" },
+      { id: "leave-policies", file: "leave-policies.png", label: "Leave Policies" },
+      { id: "status", file: "status.webp", label: "Status Codes" },
+      { id: "settings", file: "settings.webp", label: "Attendance Settings" },
+      { id: "requests", file: "requests.webp", label: "Request Forms" },
     ],
   },
 } as const;

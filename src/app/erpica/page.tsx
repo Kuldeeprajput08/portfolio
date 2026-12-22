@@ -80,7 +80,7 @@ export default function ErpicaPage() {
             <p className="my-4 text-sm text-[#4f4e4a]">{roles[role].note}</p>
             <div className="grid gap-6">
               {roles[role].shots.map((shot) => {
-                const src = `/erpica/${shot.id}.webp`;
+                const src = `/erpica/${shot.file}`;
                 return (
                   <figure key={shot.id} className="border border-[#d8d6ce] bg-[#faf9f5] p-3 sm:p-5">
                     <button
