@@ -10,7 +10,7 @@ export default function Hero() {
       className="relative min-h-[100svh] overflow-hidden border-b border-[#3a3834] bg-[#0a0a0c] pt-20 text-[#F2EFE8]"
     >
       <LiquidMetalBg />
-      <div className="relative z-10 mx-auto grid min-h-[calc(100svh-5rem)] max-w-[1440px] items-center gap-10 px-6 py-10 lg:grid-cols-[0.88fr_1.12fr] lg:gap-8 lg:py-8">
+      <div className="relative z-10 grid min-h-[calc(100svh-5rem)] w-full items-center gap-10 px-6 py-10 lg:grid-cols-[minmax(0,0.78fr)_minmax(0,1.22fr)] lg:gap-4 lg:py-6 lg:pl-12 lg:pr-0 xl:pl-16">
         {/* LEFT: Editorial Introduction in pure neutrals */}
         <div className="flex flex-col justify-center">
           <div className="mono mb-6 flex flex-wrap items-center gap-x-3 gap-y-2 text-[10px] uppercase tracking-[0.22em] text-[#9e9a92]">

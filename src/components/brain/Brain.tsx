@@ -25,13 +25,22 @@ function surface(d: THREE.Vector3, side: number) {
   return { p, fold };
 }
 
+// Region camera focus angles [pitch, yaw] so clicking any option smoothly rotates the brain to face it
+const regionFocusAngles: Record<RegionId, [number, number]> = {
+  experience: [0.06, -1.62], // turn slightly to showcase frontal lobe (left)
+  erpica:     [0.24, -1.18], // tilt gently forward to showcase top parietal dome
+  tech:       [-0.08, -1.16], // lift slightly to showcase temporal cluster
+  projects:   [0.08, -0.68], // turn to showcase occipital lobe (right)
+  identity:   [-0.18, -0.82], // lower-right edge facing cleanly forward
+};
+
 // Region directions on the FRONT-facing (+1) hemisphere so no region hides behind the brain
 const regionDirs: Record<RegionId, [number, number, number, number]> = {
-  experience: [1, 0.76, 0.28, 0.78],   // Frontal lobe (front-left in view)
-  erpica:     [1, 0.68, 0.72, 0.12],   // Parietal dome (top-center)
-  tech:       [1, 0.94, -0.18, 0.24],  // Temporal lobe (middle-lower)
-  projects:   [1, 0.78, 0.16, -0.74],  // Occipital lobe (back-right in view)
-  identity:   [1, 0.82, -0.34, -0.42], // Lower occipital / cerebellum edge (clearly visible front!)
+  experience: [1, 0.76, 0.28, 0.78],
+  erpica:     [1, 0.68, 0.72, 0.12],
+  tech:       [1, 0.94, -0.18, 0.24],
+  projects:   [1, 0.78, 0.16, -0.74],
+  identity:   [1, 0.82, -0.34, -0.42],
 };
 
 const regionColors: Record<RegionId, string> = {
@@ -83,13 +92,33 @@ export default function Brain({ className = "" }: { className?: string }) {
     return undefined;
   }, [focusId, activeRegion]);
 
-  const stateRef = useRef({ lit, zoom, redraw: () => {} });
+  const activeFocusRegion: RegionId | null =
+    activeRegion ?? (selectedId ? nodeMap.get(selectedId)?.region ?? null : null);
+
+  const stateRef = useRef({
+    lit,
+    zoom,
+    targetPitch: 0.08,
+    targetYaw: -1.15,
+    hasFocus: false,
+    redraw: () => {},
+  });
   stateRef.current.lit = lit;
   stateRef.current.zoom = zoom;
+  if (activeFocusRegion) {
+    const [tp, ty] = regionFocusAngles[activeFocusRegion];
+    stateRef.current.targetPitch = tp;
+    stateRef.current.targetYaw = ty;
+    stateRef.current.hasFocus = true;
+  } else {
+    stateRef.current.targetPitch = 0.08;
+    stateRef.current.targetYaw = -1.15;
+    stateRef.current.hasFocus = false;
+  }
 
   useEffect(() => {
     stateRef.current.redraw();
-  }, [lit, zoom]);
+  }, [lit, zoom, activeFocusRegion]);
 
   useEffect(() => {
     const el = host.current;
@@ -214,6 +243,8 @@ export default function Brain({ className = "" }: { className?: string }) {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let id = 0;
     let visible = true;
+    let curPitch = 0.08;
+    let curYaw = -1.15;
     let dx = 0;
     let dy = 0;
     let mx = 0;
@@ -225,12 +256,16 @@ export default function Brain({ className = "" }: { className?: string }) {
     const draw = (t = 0) => {
       cancelAnimationFrame(id);
       if (!drag) {
-        dx *= 0.97;
-        dy *= 0.97;
+        dx *= 0.96;
+        dy *= 0.96;
       }
+      // Smoothly rotate brain to face the selected region/node (upright, never flipped back!)
+      curPitch += (stateRef.current.targetPitch - curPitch) * 0.08;
+      curYaw += (stateRef.current.targetYaw - curYaw) * 0.08;
+      const sway = reduce || stateRef.current.hasFocus ? 0 : Math.sin(t / 5000) * 0.14;
       brain.rotation.set(
-        0.12 + dx + my * 0.15,
-        -1.15 + dy + mx * 0.25 + (reduce ? 0 : Math.sin(t / 5000) * 0.25),
+        THREE.MathUtils.clamp(curPitch + dx + my * 0.08, -0.45, 0.45),
+        curYaw + dy + mx * 0.14 + sway,
         0,
       );
       const L = stateRef.current.lit;
@@ -347,8 +382,8 @@ export default function Brain({ className = "" }: { className?: string }) {
 
   return (
     <div className={`flex h-full w-full flex-col justify-between bg-transparent text-[#F2EFE8] ${className}`}>
-      {/* Open Region Controls (no box) */}
-      <div className="flex flex-wrap items-center gap-2">
+      {/* Open Region Controls (no box, right-aligned on desktop) */}
+      <div className="flex flex-wrap items-center gap-2 lg:justify-end lg:pr-6">
         {(Object.keys(regions) as RegionId[]).map((rk) => {
           const on = activeRegion === rk || selectedNode?.region === rk;
           const col = regionColors[rk];
@@ -383,8 +418,8 @@ export default function Brain({ className = "" }: { className?: string }) {
         )}
       </div>
 
-      {/* Exact portfolio-F 3D Brain floating freely with NO box */}
-      <div className="relative my-2 h-[54svh] min-h-[380px] w-full lg:h-[68svh]">
+      {/* Exact portfolio-F 3D Brain floating freely on rightmost side */}
+      <div className="relative my-2 h-[54svh] min-h-[380px] w-full lg:h-[72svh]">
         <div
           ref={host}
           className="relative h-full w-full cursor-grab overflow-hidden after:flex after:h-full after:items-center after:justify-center after:text-sm after:text-[#9e9a92] after:content-[attr(data-fallback)]"
@@ -449,7 +484,7 @@ export default function Brain({ className = "" }: { className?: string }) {
 
       {/* Contextual Panel appears only when a node is selected */}
       {selectedNode && (
-        <div className="mt-2">
+        <div className="mt-2 lg:mr-6">
           <BrainPanel
             node={selectedNode}
             connectedNodes={connectedNodes}
