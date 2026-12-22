@@ -47,47 +47,114 @@ body {
   font-family: "JetBrains Mono Variable", monospace;
 }
 
-/* Explicit Swiss Editorial Surface Helpers */
+/* Explicit Swiss Editorial Surface Helpers — Consistent Liquid-Satin Texture per Panel Colour */
 .surface-paper {
-  background: var(--paper);
+  position: relative;
+  background-color: var(--paper);
+  background-image:
+    radial-gradient(68% 58% at 18% 22%, rgba(255, 255, 255, 0.78), transparent 60%),
+    radial-gradient(58% 48% at 84% 72%, rgba(210, 206, 195, 0.52), transparent 62%),
+    linear-gradient(125deg, #f7f5f0 0%, #eae6dc 38%, #f9f8f4 64%, #e5e1d6 100%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360'%3E%3Cfilter id='l'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.014 0.024' numOctaves='3' seed='4' result='noise'/%3E%3CfeDiffuseLighting in='noise' lighting-color='%23ffffff' surfaceScale='1.6'%3E%3CfeDistantLight azimuth='55' elevation='52'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='360' height='360' filter='url(%23l)' opacity='0.22'/%3E%3C/svg%3E");
+  background-size: 160% 160%, 160% 160%, 220% 220%, 520px 520px;
+  background-blend-mode: soft-light, normal, normal, multiply;
   color: var(--ink);
   --surface-rule: var(--rule);
   --surface-muted: var(--grey-light);
+  animation: liquidDrift 22s ease-in-out infinite alternate;
 }
 
 .surface-warm {
-  background: var(--warm-white);
+  position: relative;
+  background-color: var(--warm-white);
+  background-image:
+    radial-gradient(64% 54% at 78% 20%, rgba(255, 255, 255, 0.85), transparent 60%),
+    radial-gradient(56% 50% at 20% 80%, rgba(220, 217, 207, 0.45), transparent 62%),
+    linear-gradient(132deg, #fcfbf8 0%, #f0ede4 42%, #fdfcf9 68%, #ebe8de 100%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360'%3E%3Cfilter id='l'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.012 0.022' numOctaves='3' seed='9' result='noise'/%3E%3CfeDiffuseLighting in='noise' lighting-color='%23ffffff' surfaceScale='1.4'%3E%3CfeDistantLight azimuth='48' elevation='56'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='360' height='360' filter='url(%23l)' opacity='0.18'/%3E%3C/svg%3E");
+  background-size: 160% 160%, 160% 160%, 220% 220%, 520px 520px;
+  background-blend-mode: soft-light, normal, normal, multiply;
   color: var(--ink);
   --surface-rule: var(--rule);
   --surface-muted: var(--grey-light);
+  animation: liquidDrift 26s ease-in-out infinite alternate;
 }
 
 .surface-navy {
-  background: var(--navy);
+  position: relative;
+  background-color: var(--navy);
+  background-image:
+    radial-gradient(60% 52% at 24% 24%, rgba(111, 145, 255, 0.14), transparent 60%),
+    radial-gradient(52% 46% at 80% 76%, rgba(49, 91, 255, 0.12), transparent 62%),
+    linear-gradient(128deg, #0d121d 0%, #172136 36%, #0f1524 66%, #1c2842 100%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360'%3E%3Cfilter id='l'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.014 0.022' numOctaves='3' seed='14' result='noise'/%3E%3CfeDiffuseLighting in='noise' lighting-color='%239cb3ff' surfaceScale='1.9'%3E%3CfeDistantLight azimuth='52' elevation='40'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='360' height='360' filter='url(%23l)' opacity='0.16'/%3E%3C/svg%3E");
+  background-size: 160% 160%, 160% 160%, 220% 220%, 520px 520px;
+  background-blend-mode: screen, screen, normal, screen;
   color: var(--soft-white);
   --surface-rule: var(--dark-rule);
   --surface-muted: var(--grey-dark);
+  animation: liquidDrift 24s ease-in-out infinite alternate;
 }
 
 .surface-deep {
-  background: var(--deep-navy);
+  position: relative;
+  background-color: var(--deep-navy);
+  background-image:
+    radial-gradient(62% 54% at 74% 22%, rgba(145, 173, 255, 0.15), transparent 60%),
+    radial-gradient(50% 44% at 22% 78%, rgba(49, 91, 255, 0.11), transparent 62%),
+    linear-gradient(134deg, #111829 0%, #1f2d4b 40%, #131b2e 68%, #243354 100%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360'%3E%3Cfilter id='l'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.013 0.021' numOctaves='3' seed='21' result='noise'/%3E%3CfeDiffuseLighting in='noise' lighting-color='%23a9beff' surfaceScale='1.8'%3E%3CfeDistantLight azimuth='60' elevation='42'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='360' height='360' filter='url(%23l)' opacity='0.16'/%3E%3C/svg%3E");
+  background-size: 160% 160%, 160% 160%, 220% 220%, 520px 520px;
+  background-blend-mode: screen, screen, normal, screen;
   color: var(--soft-white);
   --surface-rule: var(--dark-rule);
   --surface-muted: var(--grey-dark);
+  animation: liquidDrift 28s ease-in-out infinite alternate;
 }
 
-/* Subtle Swiss editorial drafting grid */
-.swiss-grid-dark {
+@keyframes liquidDrift {
+  0% {
+    background-position: 0% 0%, 100% 100%, 0% 50%, 0 0;
+  }
+  100% {
+    background-position: 24% 18%, 76% 80%, 100% 50%, 120px 80px;
+  }
+}
+
+/* Subtle Swiss editorial drafting grid overlaid via ::before so liquid texture always shows through */
+.swiss-grid-dark,
+.swiss-grid-light {
+  position: relative;
+  isolation: isolate;
+}
+
+.swiss-grid-dark > *,
+.swiss-grid-light > * {
+  position: relative;
+  z-index: 1;
+}
+
+.swiss-grid-dark::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
   background-image:
-    linear-gradient(rgba(244, 245, 247, 0.03) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(244, 245, 247, 0.03) 1px, transparent 1px);
+    linear-gradient(rgba(244, 245, 247, 0.032) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(244, 245, 247, 0.032) 1px, transparent 1px);
   background-size: 64px 64px;
 }
 
-.swiss-grid-light {
+.swiss-grid-light::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
   background-image:
-    linear-gradient(rgba(21, 21, 21, 0.04) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(21, 21, 21, 0.04) 1px, transparent 1px);
+    linear-gradient(rgba(21, 21, 21, 0.036) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(21, 21, 21, 0.036) 1px, transparent 1px);
   background-size: 64px 64px;
 }
 
