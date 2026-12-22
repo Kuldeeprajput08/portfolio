@@ -10,6 +10,7 @@ import { PlannerDemo, JobDemo } from "./Demos";
 import SkillMap from "../skills/SkillMap";
 import Diagrams from "../diagrams/Diagrams";
 import Contact from "./Contact";
+import LiquidMetalBg from "../hero/LiquidMetalBg";
 
 export default function Sections() {
   const [erpStep, setErpStep] = useState(0);
@@ -38,7 +39,8 @@ export default function Sections() {
         id="projects"
         className="surface-navy swiss-grid-dark scroll-mt-16 border-b border-white/10 px-6 py-24 sm:py-32"
       >
-        <div id="erpica" className="mx-auto max-w-[1440px]">
+        <LiquidMetalBg theme="navy" />
+        <div id="erpica" className="relative z-10 mx-auto max-w-[1440px]">
           <div className="mono mb-10 flex flex-wrap items-center justify-between gap-4 border-b border-white/12 pb-4 text-[10px] uppercase tracking-[0.22em] text-[#9a9eaa]">
             <span className="flex items-center gap-3">
               <span className="font-medium text-[#6f91ff]">03</span>
@@ -189,7 +191,8 @@ export default function Sections() {
         id="planora"
         className="surface-paper swiss-grid-light scroll-mt-16 border-b border-[#d8d6ce] px-6 py-24 sm:py-32"
       >
-        <div className="mx-auto max-w-[1440px]">
+        <LiquidMetalBg theme="paper" />
+        <div className="relative z-10 mx-auto max-w-[1440px]">
           <div className="grid items-end gap-10 border-b border-[#d8d6ce] pb-10 lg:grid-cols-[1.1fr_0.9fr]">
             <div>
               <p className="mono text-[10px] uppercase tracking-[0.24em] text-[#315bff]">
@@ -255,7 +258,8 @@ export default function Sections() {
         id="jobsurge"
         className="surface-deep swiss-grid-dark scroll-mt-16 border-b border-white/10 px-6 py-24 sm:py-32"
       >
-        <div className="mx-auto max-w-[1440px]">
+        <LiquidMetalBg theme="deep" />
+        <div className="relative z-10 mx-auto max-w-[1440px]">
           <div className="grid items-end gap-10 border-b border-white/12 pb-10 lg:grid-cols-[0.85fr_1.15fr]">
             <dl className="order-2 grid grid-cols-2 gap-6 lg:order-1">
               {[

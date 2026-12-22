@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { site } from "@/data/site";
+import LiquidMetalBg from "../hero/LiquidMetalBg";
 
 export default function Contact() {
   const [copied, setCopied] = useState(false);
@@ -17,7 +18,8 @@ export default function Contact() {
 
   return (
     <section id="contact" className="surface-paper swiss-grid-light px-6 pb-12 pt-24 sm:pt-32">
-      <div className="mx-auto max-w-[1440px]">
+      <LiquidMetalBg theme="paper" />
+      <div className="relative z-10 mx-auto max-w-[1440px]">
         <div className="mono mb-10 flex flex-wrap items-center justify-between gap-4 border-b border-[#d8d6ce] pb-4 text-[10px] uppercase tracking-[0.22em] text-[#6e6d68]">
           <span className="flex items-center gap-3">
             <span className="font-medium text-[#315bff]">06</span>

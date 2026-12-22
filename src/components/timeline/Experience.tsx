@@ -3,6 +3,7 @@ import { useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import Link from "next/link";
 import { careerChapters } from "@/data/home";
+import LiquidMetalBg from "../hero/LiquidMetalBg";
 
 export default function Experience() {
   const [activeIdx, setActiveIdx] = useState(careerChapters.length - 1); // Start on Present chapter
@@ -20,7 +21,8 @@ export default function Experience() {
       id="experience"
       className="surface-warm relative border-b border-[#d8d6ce] px-6 py-24 sm:py-32"
     >
-      <div className="mx-auto max-w-[1440px]">
+      <LiquidMetalBg theme="warm" />
+      <div className="relative z-10 mx-auto max-w-[1440px]">
         {/* Header Row */}
         <div className="mono mb-10 flex flex-wrap items-center justify-between gap-4 border-b border-[#d8d6ce] pb-4 text-[10px] uppercase tracking-[0.22em] text-[#6e6d68]">
           <span className="flex items-center gap-3">
