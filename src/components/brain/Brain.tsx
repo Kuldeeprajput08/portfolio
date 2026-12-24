@@ -70,7 +70,7 @@ function createGlowTexture(inner: string, mid: string) {
     const g = ctx.createRadialGradient(64, 64, 2, 64, 64, 64);
     g.addColorStop(0, inner);
     g.addColorStop(0.28, mid);
-    g.addColorStop(0.68, "rgba(217, 135, 43, 0.09)");
+    g.addColorStop(0.68, "rgba(106, 156, 255, 0.08)");
     g.addColorStop(1, "rgba(0, 0, 0, 0)");
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, 128, 128);
@@ -131,46 +131,58 @@ const BRAIN_FRAG = /* glsl */ `
   uniform float uMorph;
   uniform float uHover;
 
+  vec3 brainPalette(float t) {
+    vec3 c0 = vec3(0.212, 0.851, 0.816); // #36d9d0 cyan
+    vec3 c1 = vec3(0.416, 0.612, 1.000); // #6a9cff blue
+    vec3 c2 = vec3(0.651, 0.545, 1.000); // #a68bff violet
+    vec3 c3 = vec3(0.941, 0.427, 0.773); // #f06dc5 magenta
+    vec3 c4 = vec3(1.000, 0.608, 0.376); // #ff9b60 coral
+    float s = clamp(t, 0.0, 0.999) * 4.0;
+    if (s < 1.0) return mix(c0, c1, s);
+    if (s < 2.0) return mix(c1, c2, s - 1.0);
+    if (s < 3.0) return mix(c2, c3, s - 2.0);
+    return mix(c3, c4, s - 3.0);
+  }
+
   void main() {
     vec3 N = normalize(vNormalW);
     vec3 V = normalize(vViewDir);
     float ndv = max(dot(N, V), 0.0);
-    float fresnel = pow(1.0 - ndv, 2.25);
+    float fresnel = pow(1.0 - ndv, 2.3);
 
-    // Sculptural 3/4 golden studio lighting matching Slide 5
+    // Sculptural 3/4 studio lighting matching slide 5 silhouette
     vec3 L1 = normalize(vec3(0.55, 0.85, 0.72));
     vec3 L2 = normalize(vec3(-0.75, -0.3, 0.5));
     float diff1 = max(dot(N, L1), 0.0);
     float diff2 = max(dot(N, L2), 0.0);
     vec3 H = normalize(L1 + V);
-    float spec = pow(max(dot(N, H), 0.0), 28.0);
+    float spec = pow(max(dot(N, H), 0.0), 30.0);
 
     float sulcus = clamp(1.0 - vFold, 0.0, 1.0);
-    float crease = pow(sulcus, 1.8);
+    float crease = pow(sulcus, 1.85);
 
-    // Slow sweeping molten golden impulse across cortical folds
+    // Original rainbow spectrum along anterior-posterior axis
+    float gradT = clamp((vPos.z + 1.55) / 3.1, 0.0, 1.0);
+    vec3 spectrum = brainPalette(gradT);
+
+    // Slow sweeping luminous pulse across folds
     float wavePos = sin(uTime * 0.75 + vPos.z * 2.4 + vPos.y * 1.9);
-    float wave = smoothstep(0.52, 1.0, wavePos);
+    float wave = smoothstep(0.55, 1.0, wavePos);
     float surge = smoothstep(0.02, 0.36, uMorph) * (1.0 - smoothstep(0.52, 0.82, uMorph));
 
-    vec3 deepShadow = vec3(0.09, 0.052, 0.024);
-    vec3 bronze     = vec3(0.42, 0.23, 0.09);
-    vec3 copper     = vec3(0.84, 0.48, 0.17);
-    vec3 gold       = vec3(0.98, 0.72, 0.28);
-    vec3 champagne  = vec3(1.00, 0.92, 0.70);
+    vec3 deepObsidian = vec3(0.035, 0.038, 0.055);
+    vec3 baseCol = mix(deepObsidian, spectrum * 0.78, vFold * (0.28 + diff1 * 0.62) + diff2 * 0.16);
+    baseCol += mix(spectrum, vec3(0.96, 0.96, 1.0), 0.55) * spec * (0.22 + vFold * 0.28);
+    // Crisp glowing Fresnel rim silhouette like slide 5
+    baseCol += spectrum * fresnel * (0.85 + uHover * 0.4 + surge * 0.75);
 
-    vec3 baseCol = mix(deepShadow, mix(bronze, copper, 0.45), vFold * (0.34 + diff1 * 0.65) + diff2 * 0.16);
-    baseCol += champagne * spec * (0.28 + vFold * 0.3);
-    // Rich luminous golden Fresnel rim silhouette matching Slide 5
-    baseCol += mix(copper, gold, 0.62) * fresnel * (1.05 + uHover * 0.4 + surge * 0.7);
-
-    // Molten golden glow radiating softly from inside the sulci creases
-    float glowAmt = 0.46 + 0.5 * wave + uHover * 0.34 + surge * 1.2;
-    baseCol += mix(gold, champagne, wave * 0.35 + surge * 0.3) * crease * glowAmt;
+    // Glowing sulci creases pulsing gently from within
+    float glowAmt = (0.34 + 0.48 * wave + uHover * 0.34 + surge * 1.2);
+    baseCol += mix(spectrum, vec3(1.0), 0.22 + surge * 0.28) * crease * glowAmt;
 
     // Fade cleanly out as shared-geometry particles carry the silhouette outward
     float fadeOut = 1.0 - smoothstep(0.24, 0.74, uMorph);
-    float alpha = clamp((0.9 + fresnel * 0.1) * fadeOut, 0.0, 1.0);
+    float alpha = clamp((0.88 + fresnel * 0.12) * fadeOut, 0.0, 1.0);
     if (alpha < 0.005) discard;
 
     gl_FragColor = vec4(baseCol, alpha);
@@ -222,15 +234,24 @@ const CLOUD_FRAG = /* glsl */ `
   varying float vHeat;
   varying float vGrad;
 
+  vec3 cloudPalette(float t) {
+    vec3 c0 = vec3(0.212, 0.851, 0.816);
+    vec3 c1 = vec3(0.416, 0.612, 1.000);
+    vec3 c2 = vec3(0.651, 0.545, 1.000);
+    vec3 c3 = vec3(0.941, 0.427, 0.773);
+    vec3 c4 = vec3(1.000, 0.608, 0.376);
+    float s = clamp(t, 0.0, 0.999) * 4.0;
+    if (s < 1.0) return mix(c0, c1, s);
+    if (s < 2.0) return mix(c1, c2, s - 1.0);
+    if (s < 3.0) return mix(c2, c3, s - 2.0);
+    return mix(c3, c4, s - 3.0);
+  }
+
   void main() {
     float d = length(gl_PointCoord - vec2(0.5));
     if (d > 0.5) discard;
     float falloff = pow(1.0 - d * 2.0, 1.7);
-    vec3 copper = vec3(0.84, 0.48, 0.17);
-    vec3 gold   = vec3(0.98, 0.74, 0.30);
-    vec3 champ  = vec3(1.00, 0.94, 0.74);
-    vec3 col = mix(copper, gold, vHeat);
-    col = mix(col, champ, smoothstep(0.7, 1.0, vHeat) * 0.6);
+    vec3 col = mix(cloudPalette(vGrad), vec3(0.98, 0.98, 1.0), smoothstep(0.7, 1.0, vHeat) * 0.55);
     gl_FragColor = vec4(col, vAlpha * falloff);
   }
 `;
@@ -248,21 +269,21 @@ function StaticBrainFallback({
       <svg viewBox="0 0 320 220" className="h-44 w-full max-w-xs" aria-hidden="true">
         <path
           d="M52 126 C40 94, 54 52, 92 34 C128 18, 186 16, 224 38 C262 60, 278 100, 260 134 C246 160, 218 168, 190 166 C168 178, 128 184, 96 172 C72 162, 58 144, 52 126 Z"
-          fill="#1b1209"
-          stroke="#f5be5b"
+          fill="#151520"
+          stroke="#a68bff"
           strokeWidth="1.5"
         />
-        <g stroke="#d97c38" strokeOpacity="0.55" strokeWidth="1" fill="none">
+        <g stroke="#36d9d0" strokeOpacity="0.5" strokeWidth="1" fill="none">
           <path d="M84 118 Q132 106, 178 96 T232 102" />
           <path d="M98 76 Q142 66, 188 74" />
           <path d="M114 148 Q162 142, 210 144" />
           <path d="M160 28 C154 64, 152 84, 148 104" />
         </g>
-        <circle cx="156" cy="96" r="4" fill="#ffd278" />
-        <circle cx="116" cy="86" r="3" fill="#f5be5b" />
-        <circle cx="198" cy="112" r="3" fill="#d97c38" />
+        <circle cx="156" cy="96" r="4" fill="#ff9b60" />
+        <circle cx="116" cy="86" r="3" fill="#36d9d0" />
+        <circle cx="198" cy="112" r="3" fill="#f06dc5" />
       </svg>
-      <p className="mono text-[10px] uppercase tracking-[0.18em] text-[#c9b089]">
+      <p className="mono text-[10px] uppercase tracking-[0.18em] text-[#bdb9b0]">
         Interactive 3D view unavailable · Select a node below
       </p>
       <div className="flex flex-wrap justify-center gap-1.5">
@@ -273,8 +294,8 @@ function StaticBrainFallback({
             onClick={() => onSelect(n.id)}
             className={`mono border px-2.5 py-1 text-[9px] uppercase tracking-[0.12em] ${
               selectedId === n.id
-                ? "border-[#f5be5b] bg-[#2a1c0c] text-[#fff0c4]"
-                : "border-[#463522] text-[#c9baa3] hover:border-[#f5be5b]"
+                ? "border-[#a68bff] bg-[#a68bff]/15 text-white"
+                : "border-white/15 text-[#c8c4bc] hover:border-white/45"
             }`}
           >
             {n.shortLabel || n.name}
@@ -489,9 +510,9 @@ export default function Brain({ className = "" }: { className?: string }) {
         }
         const fGeo = new THREE.BufferGeometry().setFromPoints(pts);
         const fMat = new THREE.LineBasicMaterial({
-          color: f % 2 === 0 ? "#f5be5b" : "#d97c38",
+          color: ["#36d9d0", "#6a9cff", "#a68bff", "#f06dc5", "#ff9b60"][f % 5],
           transparent: true,
-          opacity: 0.28,
+          opacity: 0.24,
           blending: THREE.AdditiveBlending,
           depthWrite: false,
         });
@@ -501,8 +522,8 @@ export default function Brain({ className = "" }: { className?: string }) {
       }
     }
 
-    // ── 4. Internal Molten Golden Core Light Sprite ──────────────────────────
-    const coreTex = createGlowTexture("rgba(255, 240, 190, 0.92)", "rgba(245, 180, 72, 0.42)");
+    // ── 4. Internal Core Light Sprite (original spectrum) ────────────────────
+    const coreTex = createGlowTexture("rgba(244, 245, 247, 0.8)", "rgba(166, 139, 255, 0.32)");
     const coreSprite = new THREE.Sprite(
       new THREE.SpriteMaterial({
         map: coreTex,
@@ -522,11 +543,11 @@ export default function Brain({ className = "" }: { className?: string }) {
       const catColor = new THREE.Color(categoryMeta[n.category].color);
       const group = new THREE.Group();
 
-      // Inner bright warm white-gold soma nucleus
+      // Inner bright soma nucleus
       const nucleusMat = new THREE.MeshBasicMaterial({
-        color: "#fff4d4",
+        color: "#ffffff",
         transparent: true,
-        opacity: 0.95,
+        opacity: 0.92,
       });
       const baseR = n.important ? 0.056 : 0.039;
       const nucleus = new THREE.Mesh(new THREE.SphereGeometry(baseR * 0.56, 14, 14), nucleusMat);
@@ -635,7 +656,7 @@ export default function Brain({ className = "" }: { className?: string }) {
         const tailSprites = Array.from({ length: TAIL_BEADS }, (_, k) => {
           const pMat = new THREE.SpriteMaterial({
             map: nodeGlowTex,
-            color: k === 0 ? "#fff8e1" : baseCol.clone().lerp(new THREE.Color("#fff3c9"), 0.58 - k * 0.1),
+            color: k === 0 ? "#ffffff" : baseCol.clone().lerp(new THREE.Color("#ffffff"), 0.55 - k * 0.1),
             transparent: true,
             opacity: 0,
             blending: THREE.AdditiveBlending,
@@ -1154,11 +1175,11 @@ export default function Brain({ className = "" }: { className?: string }) {
             <button
               type="button"
               onClick={() => setIsNetwork(true)}
-              className="mono inline-flex items-center gap-2 border border-[#7c5828] bg-[#120d08]/80 px-3.5 py-1.5 text-[10px] uppercase tracking-[0.2em] text-[#ffd88a] transition-colors hover:border-[#ffd278] hover:text-[#fff6dc]"
+              className="mono inline-flex items-center gap-2 border border-white/25 bg-[#0e0f14]/80 px-3.5 py-1.5 text-[10px] uppercase tracking-[0.2em] text-[#f2efe8] transition-colors hover:border-[#6a9cff] hover:text-white"
             >
               <span
-                className="h-1.5 w-1.5 rounded-full bg-[#f5be5b]"
-                style={{ boxShadow: "0 0 8px #f5be5b" }}
+                className="h-1.5 w-1.5 rounded-full bg-[#36d9d0]"
+                style={{ boxShadow: "0 0 8px #36d9d0" }}
               />
               Open Neural Network
             </button>
@@ -1180,8 +1201,8 @@ export default function Brain({ className = "" }: { className?: string }) {
                   }}
                   className={`mono border px-2.5 py-1.5 text-[9.5px] uppercase tracking-[0.15em] transition-colors ${
                     active
-                      ? "border-[#f5be5b] bg-[#2a1c0c] text-[#fff0c4]"
-                      : "border-[#463522] bg-[#0e0b08]/80 text-[#c9baa3] hover:border-[#d97c38] hover:text-[#f2efe8]"
+                      ? "border-[#a68bff] bg-[#a68bff]/15 text-white"
+                      : "border-white/15 bg-[#0e0f14]/80 text-[#c8c4bc] hover:border-white/45 hover:text-[#f2efe8]"
                   }`}
                 >
                   {m.label}
@@ -1198,12 +1219,12 @@ export default function Brain({ className = "" }: { className?: string }) {
               onKeyDown={handleSearchKey}
               placeholder="Search node..."
               aria-label="Search technologies or projects"
-              className="mono w-32 border border-[#463522] bg-[#0e0b08]/85 px-2.5 py-1.5 text-[9.5px] text-[#f2efe8] placeholder:text-[#86745d] focus:border-[#f5be5b] focus:outline-none sm:w-36"
+              className="mono w-32 border border-white/15 bg-[#0e0f14]/85 px-2.5 py-1.5 text-[9.5px] text-[#f2efe8] placeholder:text-[#7e808a] focus:border-[#6a9cff] focus:outline-none sm:w-36"
             />
             <button
               type="button"
               onClick={handleReturnToBrain}
-              className="mono border border-[#d97c38] bg-[#1e1309]/90 px-3 py-1.5 text-[9.5px] uppercase tracking-[0.16em] text-[#ffd88a] transition-colors hover:border-[#ffd278] hover:text-[#fff6dc]"
+              className="mono border border-[#ff9b60]/70 bg-[#ff9b60]/10 px-3 py-1.5 text-[9.5px] uppercase tracking-[0.16em] text-[#ffc099] transition-colors hover:border-[#ff9b60] hover:text-white"
             >
               Return to Brain
             </button>
@@ -1249,21 +1270,21 @@ export default function Brain({ className = "" }: { className?: string }) {
                   aria-hidden
                   className={`pointer-events-none block h-full w-full rounded-full border transition-opacity ${
                     isSelected || isHovered
-                      ? "border-[#ffd278]/85 opacity-100"
-                      : "border-transparent opacity-0 group-focus-visible:border-[#f5be5b] group-focus-visible:opacity-100"
+                      ? "border-white/75 opacity-100"
+                      : "border-transparent opacity-0 group-focus-visible:border-[#6a9cff] group-focus-visible:opacity-100"
                   }`}
                 />
                 {showLabel && (
                   <span
                     className={`mono pointer-events-none absolute left-full top-1/2 ml-1 -translate-y-1/2 whitespace-nowrap border px-1.5 py-0.5 text-[9.5px] uppercase tracking-[0.12em] backdrop-blur-sm ${
                       isSelected || isHovered
-                        ? "border-[#f5be5b] bg-[#1c1309]/95 text-[#fff0c4]"
-                        : "border-[#4b3822]/90 bg-[#0d0a07]/88 text-[#eadec9]"
+                        ? "border-white/60 bg-[#121218]/95 text-white"
+                        : "border-white/15 bg-[#0a0b10]/85 text-[#e6e2da]"
                     }`}
                   >
                     {isHovered || isSelected ? n.name : n.shortLabel || n.name}
                     {isHovered && !isSelected && (
-                      <span className="ml-1.5 text-[8px] text-[#d9a45c]">· Inspect</span>
+                      <span className="ml-1.5 text-[8px] text-[#9e9a92]">· Inspect</span>
                     )}
                   </span>
                 )}
@@ -1288,7 +1309,7 @@ export default function Brain({ className = "" }: { className?: string }) {
                     Math.min(1.65, Math.max(0.7, Number((z + (delta as number)).toFixed(2)))),
                   )
                 }
-                className="h-9 w-9 border border-[#463522] bg-[#0e0b08]/75 text-sm text-[#e6dac6] transition-colors hover:border-[#f5be5b] hover:text-[#fff0c4]"
+                className="h-9 w-9 border border-white/15 bg-[#0e0f14]/75 text-sm text-[#e6e2da] transition-colors hover:border-white/50 hover:text-white"
               >
                 {label}
               </button>
@@ -1297,14 +1318,14 @@ export default function Brain({ className = "" }: { className?: string }) {
               <button
                 type="button"
                 onClick={handleResetView}
-                className="mono h-9 border border-[#463522] bg-[#0e0b08]/75 px-3 text-[9px] uppercase tracking-[0.16em] text-[#c9baa3] transition-colors hover:border-[#f5be5b] hover:text-[#fff0c4]"
+                className="mono h-9 border border-white/15 bg-[#0e0f14]/75 px-3 text-[9px] uppercase tracking-[0.16em] text-[#c8c4bc] transition-colors hover:border-white/50 hover:text-white"
               >
                 Reset
               </button>
             )}
           </div>
 
-          <p className="mono hidden pr-6 text-[9px] uppercase tracking-[0.2em] text-[#b8a280] sm:block">
+          <p className="mono hidden pr-6 text-[9px] uppercase tracking-[0.2em] text-[#a8a49b] sm:block">
             {isNetwork
               ? "Drag to explore · Scroll to zoom · Click a node to inspect"
               : "Click brain to reveal neural network · Drag to rotate"}
