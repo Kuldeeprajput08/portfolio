@@ -32,32 +32,32 @@ export const categoryMeta: Record<
 > = {
   backend: {
     label: "Backend",
-    color: "#36d9d0",
-    glow: "#6eece5",
+    color: "#f5be5b",
+    glow: "#ffe09c",
     summary: "Server-side runtimes, APIs, access control and deterministic business logic.",
   },
   frontend: {
     label: "Frontend",
-    color: "#6a9cff",
-    glow: "#9bbcff",
+    color: "#f6e2b3",
+    glow: "#fff4d6",
     summary: "Component-based interfaces, state flows and responsive browser experiences.",
   },
   database: {
     label: "Database",
-    color: "#a68bff",
-    glow: "#c6b4ff",
+    color: "#d97c38",
+    glow: "#f4a668",
     summary: "Document and relational storage, schema design, indexing and data integrity.",
   },
   engineering: {
     label: "Engineering",
-    color: "#f06dc5",
-    glow: "#f6a4da",
+    color: "#e39d42",
+    glow: "#f7c57c",
     summary: "Architecture patterns, security hardening, multi-tenancy and workflow modeling.",
   },
   projects: {
     label: "Projects",
-    color: "#ff9b60",
-    glow: "#ffc099",
+    color: "#ffd278",
+    glow: "#fff1c2",
     summary: "Enterprise HRMS and independent full-stack applications.",
   },
 };

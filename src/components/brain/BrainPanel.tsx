@@ -21,9 +21,9 @@ export default function BrainPanel({
       role="region"
       aria-live="polite"
       aria-label={`Details for ${node.name}`}
-      className="border border-[#3f3d39] bg-[#121216]/95 p-5 text-[#f2efe8] shadow-[0_20px_60px_rgba(0,0,0,0.6)] backdrop-blur-sm"
+      className="border border-[#523d24] bg-[#100c08]/95 p-5 text-[#f2efe8] shadow-[0_20px_60px_rgba(0,0,0,0.62)] backdrop-blur-sm"
     >
-      <div className="flex items-start justify-between gap-4 border-b border-white/10 pb-3">
+      <div className="flex items-start justify-between gap-4 border-b border-[#342617] pb-3">
         <div>
           <p className="mono flex items-center gap-2 text-[9px] uppercase tracking-[0.22em] text-[#bdb9b0]">
             <span
@@ -46,7 +46,7 @@ export default function BrainPanel({
           type="button"
           onClick={onClose}
           aria-label="Close node details"
-          className="mono shrink-0 border border-white/15 px-2.5 py-1 text-[9px] uppercase tracking-[0.16em] text-[#b8b5ad] transition-colors hover:border-white/50 hover:text-[#f2efe8]"
+          className="mono shrink-0 border border-[#4a3722] px-2.5 py-1 text-[9px] uppercase tracking-[0.16em] text-[#c7b397] transition-colors hover:border-[#f5be5b] hover:text-[#fff1c2]"
         >
           Close ✕
         </button>
@@ -66,8 +66,8 @@ export default function BrainPanel({
       </div>
 
       {projectNodes.length > 0 && (
-        <div className="mt-4 border-t border-white/10 pt-3">
-          <p className="mono mb-2 text-[9px] uppercase tracking-[0.2em] text-[#9e9a92]">
+        <div className="mt-4 border-t border-[#342617] pt-3">
+          <p className="mono mb-2 text-[9px] uppercase tracking-[0.2em] text-[#b89f7c]">
             Related Projects
           </p>
           <div className="flex flex-wrap gap-1.5">
@@ -76,7 +76,7 @@ export default function BrainPanel({
                 key={pn.id}
                 type="button"
                 onClick={() => onSelect(pn.id)}
-                className="mono border border-[#ff9b60]/50 bg-[#ff9b60]/10 px-2.5 py-1 text-[9px] uppercase tracking-[0.12em] text-[#ffc099] transition-colors hover:border-[#ff9b60] hover:text-white"
+                className="mono border border-[#8f6428] bg-[#24180b] px-2.5 py-1 text-[9px] uppercase tracking-[0.12em] text-[#ffd88a] transition-colors hover:border-[#ffd278] hover:text-[#fff6dc]"
               >
                 {pn.name}
               </button>
@@ -86,8 +86,8 @@ export default function BrainPanel({
       )}
 
       {connectedNodes.length > 0 && (
-        <div className="mt-4 border-t border-white/10 pt-3">
-          <p className="mono mb-2 text-[9px] uppercase tracking-[0.2em] text-[#9e9a92]">
+        <div className="mt-4 border-t border-[#342617] pt-3">
+          <p className="mono mb-2 text-[9px] uppercase tracking-[0.2em] text-[#b89f7c]">
             Connected Technologies ({connectedNodes.length})
           </p>
           <div className="flex flex-wrap gap-1.5">
@@ -96,7 +96,7 @@ export default function BrainPanel({
                 key={cn.id}
                 type="button"
                 onClick={() => onSelect(cn.id)}
-                className="mono border border-white/15 px-2 py-0.5 text-[9px] text-[#e6e2da] transition-colors hover:border-white/55 hover:text-white"
+                className="mono border border-[#463522] px-2 py-0.5 text-[9px] text-[#e6dac6] transition-colors hover:border-[#f5be5b] hover:text-[#fff1c2]"
               >
                 {cn.shortLabel || cn.name}
               </button>
@@ -106,13 +106,13 @@ export default function BrainPanel({
       )}
 
       {node.links && node.links.length > 0 && (
-        <div className="mt-4 flex flex-wrap gap-4 border-t border-white/10 pt-3">
+        <div className="mt-4 flex flex-wrap gap-4 border-t border-[#342617] pt-3">
           {node.links.map((l) => (
             <a
               key={l.href}
               href={l.href}
               {...(l.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-              className="mono text-[10px] uppercase tracking-[0.16em] text-[#f2efe8] underline decoration-white/35 underline-offset-4 transition-colors hover:text-[#6a9cff] hover:decoration-[#6a9cff]"
+              className="mono text-[10px] uppercase tracking-[0.16em] text-[#ffd278] underline decoration-[#9e7232] underline-offset-4 transition-colors hover:text-[#fff4d4] hover:decoration-[#ffd278]"
             >
               {l.label} {l.external ? "↗" : "→"}
             </a>
