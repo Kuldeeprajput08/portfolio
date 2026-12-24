@@ -27,10 +27,18 @@ export default function Navbar() {
 
   return (
     <header className="fixed inset-x-0 top-0 z-30 border-b border-white/10 bg-[#101522]/90 backdrop-blur-md">
-      <div className="mx-auto flex max-w-[1440px] items-center justify-between px-6 py-3.5">
-        <a href="#top" className="flex items-center gap-2.5 text-[#f4f5f7]">
-          <span className="h-2 w-2 bg-[#c8f169]" aria-hidden />
-          <span className="display text-sm font-semibold uppercase tracking-[0.16em]">
+      <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-3 px-4 py-2.5 sm:px-6 sm:py-3">
+        <a href="#top" className="group flex shrink-0 items-center gap-2.5 text-[#f4f5f7] sm:gap-3">
+          <img
+            src="/kuldeep-avatar.jpg"
+            alt="Kuldeep Rajput"
+            width={192}
+            height={192}
+            decoding="async"
+            fetchPriority="high"
+            className="h-8 w-8 shrink-0 rounded-full object-cover object-top ring-1 ring-white/25 transition-all duration-300 group-hover:ring-[#c8f169]/75 sm:h-9 sm:w-9"
+          />
+          <span className="display text-xs font-semibold uppercase tracking-[0.14em] sm:text-sm sm:tracking-[0.16em]">
             {site.name}
           </span>
         </a>
