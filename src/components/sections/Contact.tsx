@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { site } from "@/data/site";
+import { assetPath } from "@/lib/basePath";
 
 export default function Contact() {
   const [copied, setCopied] = useState(false);
@@ -82,7 +83,7 @@ export default function Contact() {
             Preview Resume →
           </button>
           <a
-            href="/Kuldeep_Rajput_Resume.pdf?v=2"
+            href={assetPath("/Kuldeep_Rajput_Resume.pdf?v=2")}
             download="Kuldeep_Rajput_Resume.pdf"
             className="mono border border-[#151515] px-4 py-2 text-[11px] uppercase tracking-[0.16em] text-[#151515] transition-colors hover:bg-[#315bff] hover:border-[#315bff] hover:text-white"
           >

@@ -1,5 +1,6 @@
 "use client";
 import { motion } from "framer-motion";
+import { assetPath } from "@/lib/basePath";
 
 export default function About() {
   return (
@@ -30,7 +31,7 @@ export default function About() {
           >
             <div className="border border-[#d8d6ce] bg-[#faf9f5] p-2">
               <img
-                src="/kuldeep-portrait.jpg?v=2"
+                src={assetPath("/kuldeep-portrait.jpg?v=2")}
                 alt="Portrait of Kuldeep Rajput"
                 className="raw-asset block h-auto w-full"
               />

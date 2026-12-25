@@ -2,6 +2,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { erpicaWorkflow, roles as erpicaRoles } from "@/data/erpica";
+import { assetPath } from "@/lib/basePath";
 import About from "./About";
 import Experience from "../timeline/Experience";
 import PlanoraShots from "./PlanoraShots";
@@ -21,7 +22,7 @@ export default function Sections() {
     dispatchEvent(
       new CustomEvent("open-lightbox", {
         detail: {
-          src: `/erpica/${curRole.shots[0].file}`,
+          src: assetPath(`/erpica/${curRole.shots[0].file}`),
           alt: `Erpica ${erpRole} screen: ${curRole.shots[0].label}`,
           caption: `Erpica · ${erpRole} — ${curRole.shots[0].label} (Original screenshot)`,
         },
@@ -124,7 +125,7 @@ export default function Sections() {
                 className="block w-full cursor-zoom-in border border-white/15 bg-[#151d30] p-3 text-left transition-colors hover:border-[#315bff] sm:p-5"
               >
                 <img
-                  src={`/erpica/${curRole.shots[0].file}`}
+                  src={assetPath(`/erpica/${curRole.shots[0].file}`)}
                   alt={`Erpica ${erpRole} screen: ${curRole.shots[0].label}`}
                   className="raw-asset block h-auto w-full"
                 />

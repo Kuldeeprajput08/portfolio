@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { assetPath } from "@/lib/basePath";
 
 const shots = [
   ["dashboard", "Dashboard", "Study plan, subject progress, streak and overall progress.", 2880, 1520],
@@ -12,7 +13,7 @@ const shots = [
 export default function PlanoraShots() {
   const [i, setI] = useState(0);
   const [id, label, note, w, h] = shots[i];
-  const src = `/planora/${id}.png`;
+  const src = assetPath(`/planora/${id}.png`);
 
   const zoom = () =>
     dispatchEvent(

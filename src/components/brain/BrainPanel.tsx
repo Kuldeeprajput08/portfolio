@@ -1,4 +1,5 @@
 import { categoryMeta, nodeMap, type NeuralNode } from "@/data/neuralBrain";
+import { assetPath } from "@/lib/basePath";
 
 export default function BrainPanel({
   node,
@@ -110,7 +111,7 @@ export default function BrainPanel({
           {node.links.map((l) => (
             <a
               key={l.href}
-              href={l.href}
+              href={l.external ? l.href : assetPath(l.href)}
               {...(l.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
               className="mono text-[10px] uppercase tracking-[0.16em] text-[#f2efe8] underline decoration-white/35 underline-offset-4 transition-colors hover:text-[#6a9cff] hover:decoration-[#6a9cff]"
             >

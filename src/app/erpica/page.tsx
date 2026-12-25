@@ -3,6 +3,7 @@ import { useState } from "react";
 import Link from "next/link";
 import Lightbox from "@/components/navigation/Lightbox";
 import { roles, flows, policyScopes, status, contribution } from "@/data/erpica";
+import { assetPath } from "@/lib/basePath";
 
 function Tabs<T extends string>({ items, value, set, dark = false }: { items: T[]; value: T; set: (v: T) => void; dark?: boolean }) {
   return (
@@ -80,7 +81,7 @@ export default function ErpicaPage() {
             <p className="my-4 text-sm text-[#4f4e4a]">{roles[role].note}</p>
             <div className="grid gap-6">
               {roles[role].shots.map((shot) => {
-                const src = `/erpica/${shot.file}`;
+                const src = assetPath(`/erpica/${shot.file}`);
                 return (
                   <figure key={shot.id} className="border border-[#d8d6ce] bg-[#faf9f5] p-3 sm:p-5">
                     <button

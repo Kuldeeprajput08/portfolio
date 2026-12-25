@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { site } from "@/data/site";
+import { assetPath } from "@/lib/basePath";
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);
@@ -30,7 +31,7 @@ export default function Navbar() {
       <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-3 px-4 py-2.5 sm:px-6 sm:py-3">
         <a href="#top" className="group flex shrink-0 items-center gap-2.5 text-[#f4f5f7] sm:gap-3">
           <img
-            src="/kuldeep-avatar.jpg"
+            src={assetPath("/kuldeep-avatar.jpg")}
             alt="Kuldeep Rajput"
             width={192}
             height={192}

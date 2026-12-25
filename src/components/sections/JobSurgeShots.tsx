@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { assetPath } from "@/lib/basePath";
 
 const shots = [
   ["feed", "Job Feed", "Aggregated roles ranked by match score, Skills Radar tags, platform filters and live feed badge.", 1280, 800],
@@ -12,7 +13,7 @@ const shots = [
 export default function JobSurgeShots() {
   const [i, setI] = useState(0);
   const [id, label, note, w, h] = shots[i];
-  const src = `/jobsurge/${id}.webp`;
+  const src = assetPath(`/jobsurge/${id}.webp`);
 
   const zoom = () =>
     dispatchEvent(
