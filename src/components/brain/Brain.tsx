@@ -366,6 +366,7 @@ export default function Brain({ className = "" }: { className?: string }) {
     focusTarget: null as THREE.Vector3 | null,
     pulseBoostAt: 0,
     redraw: () => {},
+    returnToBrain: () => {},
   });
   stateRef.current.isNetwork = isNetwork;
   stateRef.current.lit = lit;
@@ -1267,8 +1268,15 @@ export default function Brain({ className = "" }: { className?: string }) {
       );
     };
 
+    const onDblClick = () => {
+      if (stateRef.current.isNetwork) {
+        stateRef.current.returnToBrain();
+      }
+    };
+
     renderer.domElement.addEventListener("pointerdown", onDown);
     renderer.domElement.addEventListener("pointerup", onUp);
+    renderer.domElement.addEventListener("dblclick", onDblClick);
     renderer.domElement.addEventListener("wheel", onWheel, { passive: false });
     window.addEventListener("pointermove", onMove, { passive: true });
     window.addEventListener("pointercancel", () => {
@@ -1296,6 +1304,7 @@ export default function Brain({ className = "" }: { className?: string }) {
       ro.disconnect();
       renderer.domElement.removeEventListener("pointerdown", onDown);
       renderer.domElement.removeEventListener("pointerup", onUp);
+      renderer.domElement.removeEventListener("dblclick", onDblClick);
       renderer.domElement.removeEventListener("wheel", onWheel);
       window.removeEventListener("pointermove", onMove);
       coreTex.dispose();
@@ -1329,6 +1338,21 @@ export default function Brain({ className = "" }: { className?: string }) {
     setIsNetwork(false);
     setResetNonce((n) => n + 1);
   };
+  stateRef.current.returnToBrain = handleReturnToBrain;
+
+  useEffect(() => {
+    if (!isNetwork) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      if (document.querySelector("dialog[open]")) return;
+      if (selectedId) setSelectedId(null);
+      else if (traceOpen) setTraceOpen(false);
+      else if (search) setSearch("");
+      else handleReturnToBrain();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isNetwork, selectedId, traceOpen, search]);
 
   const handleResetView = () => {
     setSelectedId(null);
@@ -1579,7 +1603,7 @@ export default function Brain({ className = "" }: { className?: string }) {
 
           <p className="mono hidden pr-6 text-[9px] uppercase tracking-[0.2em] text-[#a8a49b] sm:block">
             {isNetwork
-              ? "Drag to explore · Scroll to zoom · Click a node to inspect"
+              ? "Drag to explore · Esc or double-click empty space to return"
               : "Click brain to reveal neural network · Drag to rotate"}
           </p>
         </div>
