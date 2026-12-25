@@ -35,7 +35,6 @@ export default function Navbar() {
             width={192}
             height={192}
             decoding="async"
-            fetchPriority="high"
             className="h-8 w-8 shrink-0 rounded-full object-cover object-top ring-1 ring-white/25 transition-all duration-300 group-hover:ring-[#c8f169]/75 sm:h-9 sm:w-9"
           />
           <span className="display text-xs font-semibold uppercase tracking-[0.14em] sm:text-sm sm:tracking-[0.16em]">
