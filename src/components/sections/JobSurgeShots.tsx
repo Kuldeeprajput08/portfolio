@@ -57,6 +57,8 @@ export default function JobSurgeShots() {
           src={src}
           width={w}
           height={h}
+          loading="lazy"
+          decoding="async"
           alt={`JobSurge ${label} screen`}
           className="raw-asset block h-auto w-full"
         />

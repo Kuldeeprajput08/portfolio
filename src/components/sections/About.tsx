@@ -33,6 +33,8 @@ export default function About() {
               <img
                 src={assetPath("/kuldeep-portrait.jpg?v=2")}
                 alt="Portrait of Kuldeep Rajput"
+                loading="lazy"
+                decoding="async"
                 className="raw-asset block h-auto w-full"
               />
             </div>

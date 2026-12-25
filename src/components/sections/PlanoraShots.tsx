@@ -13,7 +13,7 @@ const shots = [
 export default function PlanoraShots() {
   const [i, setI] = useState(0);
   const [id, label, note, w, h] = shots[i];
-  const src = assetPath(`/planora/${id}.png`);
+  const src = assetPath(`/planora/${id}.webp`);
 
   const zoom = () =>
     dispatchEvent(
@@ -57,6 +57,8 @@ export default function PlanoraShots() {
           src={src}
           width={w}
           height={h}
+          loading="lazy"
+          decoding="async"
           alt={`Planora ${label} screen`}
           className="raw-asset block h-auto w-full"
         />

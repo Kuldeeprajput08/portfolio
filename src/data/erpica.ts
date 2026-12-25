@@ -41,9 +41,9 @@ export const roles = {
   Employee: {
     note: "Punch in, month calendar, daily status, leave and sign-in. Cropped screenshots with test data.",
     shots: [
-      { id: "my-attendance", file: "my-attendance.png", label: "My Attendance & Punch View" },
-      { id: "daily-status", file: "daily-status.png", label: "Daily Status & Calendar" },
-      { id: "my-leave", file: "my-leave.png", label: "My Leave" },
+      { id: "my-attendance", file: "my-attendance.webp", label: "My Attendance & Punch View" },
+      { id: "daily-status", file: "daily-status.webp", label: "Daily Status & Calendar" },
+      { id: "my-leave", file: "my-leave.webp", label: "My Leave" },
       { id: "login", file: "login.jpg", label: "Login Screen" },
     ],
   },
@@ -54,9 +54,9 @@ export const roles = {
   "HR / Admin": {
     note: "Attendance dashboard, leave types, policies, status codes, settings and request forms.",
     shots: [
-      { id: "attendance-admin", file: "attendance-admin.png", label: "Attendance Dashboard & Late Trend" },
-      { id: "leave-types", file: "leave-types.png", label: "Leave Types & Country Templates" },
-      { id: "leave-policies", file: "leave-policies.png", label: "Leave Policies" },
+      { id: "attendance-admin", file: "attendance-admin.webp", label: "Attendance Dashboard & Late Trend" },
+      { id: "leave-types", file: "leave-types.webp", label: "Leave Types & Country Templates" },
+      { id: "leave-policies", file: "leave-policies.webp", label: "Leave Policies" },
       { id: "status", file: "status.webp", label: "Status Codes" },
       { id: "settings", file: "settings.webp", label: "Attendance Settings" },
       { id: "requests", file: "requests.webp", label: "Request Forms" },

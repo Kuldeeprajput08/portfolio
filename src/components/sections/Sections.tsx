@@ -127,6 +127,8 @@ export default function Sections() {
                 <img
                   src={assetPath(`/erpica/${curRole.shots[0].file}`)}
                   alt={`Erpica ${erpRole} screen: ${curRole.shots[0].label}`}
+                  loading="lazy"
+                  decoding="async"
                   className="raw-asset block h-auto w-full"
                 />
               </button>
