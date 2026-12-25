@@ -548,3 +548,56 @@ export function getModeNodes(mode: NetworkMode): Set<string> | undefined {
   // experience
   return new Set(neuralNodes.filter((n) => n.inExperience).map((n) => n.id));
 }
+
+export function edgeKey(a: string, b: string): string {
+  return a < b ? `${a}::${b}` : `${b}::${a}`;
+}
+
+export function findShortestPath(
+  fromId: string,
+  toId: string,
+): { path: NeuralNode[]; nodeSet: Set<string>; directedEdges: Map<string, string> } | null {
+  if (!fromId || !toId || fromId === toId) return null;
+  if (!nodeMap.has(fromId) || !nodeMap.has(toId)) return null;
+
+  const adj = new Map<string, string[]>();
+  for (const [a, b] of neuralEdges) {
+    if (!adj.has(a)) adj.set(a, []);
+    if (!adj.has(b)) adj.set(b, []);
+    adj.get(a)!.push(b);
+    adj.get(b)!.push(a);
+  }
+
+  const prev = new Map<string, string | null>([[fromId, null]]);
+  const queue: string[] = [fromId];
+  while (queue.length > 0) {
+    const cur = queue.shift()!;
+    if (cur === toId) break;
+    for (const next of adj.get(cur) || []) {
+      if (!prev.has(next)) {
+        prev.set(next, cur);
+        queue.push(next);
+      }
+    }
+  }
+
+  if (!prev.has(toId)) return null;
+  const ids: string[] = [];
+  let cur: string | null = toId;
+  while (cur) {
+    ids.push(cur);
+    cur = prev.get(cur) ?? null;
+  }
+  ids.reverse();
+
+  const nodeSet = new Set(ids);
+  const directedEdges = new Map<string, string>();
+  for (let i = 0; i < ids.length - 1; i++) {
+    directedEdges.set(edgeKey(ids[i], ids[i + 1]), ids[i]);
+  }
+  return {
+    path: ids.map((id) => nodeMap.get(id)!).filter(Boolean),
+    nodeSet,
+    directedEdges,
+  };
+}

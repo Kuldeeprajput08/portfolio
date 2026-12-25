@@ -3,6 +3,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import {
   categoryMeta,
+  edgeKey,
+  findShortestPath,
   getModeNodes,
   getNeighbors,
   networkModes,
@@ -318,6 +320,14 @@ export default function Brain({ className = "" }: { className?: string }) {
   const [zoom, setZoom] = useState(1);
   const [webglFallback, setWebglFallback] = useState(false);
   const [resetNonce, setResetNonce] = useState(0);
+  const [traceOpen, setTraceOpen] = useState(false);
+  const [traceFrom, setTraceFrom] = useState("erpica");
+  const [traceTo, setTraceTo] = useState("mongodb");
+
+  const activeTrace = useMemo(() => {
+    if (!isNetwork || !traceOpen) return null;
+    return findShortestPath(traceFrom, traceTo);
+  }, [isNetwork, traceOpen, traceFrom, traceTo]);
 
   const searchMatches = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -337,18 +347,20 @@ export default function Brain({ className = "" }: { className?: string }) {
 
   const lit = useMemo(() => {
     if (!isNetwork) return undefined;
+    if (activeTrace) return activeTrace.nodeSet;
     const focus = hoveredId ?? selectedId;
     if (focus) return getNeighbors(focus);
     if (searchMatches) return searchMatches;
     return getModeNodes(mode);
-  }, [isNetwork, hoveredId, selectedId, mode, searchMatches]);
+  }, [isNetwork, activeTrace, hoveredId, selectedId, mode, searchMatches]);
 
-  const activeNodeId = hoveredId ?? selectedId;
+  const activeNodeId = activeTrace ? null : hoveredId ?? selectedId;
 
   const stateRef = useRef({
     isNetwork,
     lit,
     activeNodeId,
+    traceEdges: null as Map<string, string> | null,
     zoom,
     resetNonce: 0,
     focusTarget: null as THREE.Vector3 | null,
@@ -358,6 +370,7 @@ export default function Brain({ className = "" }: { className?: string }) {
   stateRef.current.isNetwork = isNetwork;
   stateRef.current.lit = lit;
   stateRef.current.activeNodeId = activeNodeId;
+  stateRef.current.traceEdges = activeTrace?.directedEdges ?? null;
   stateRef.current.zoom = zoom;
 
   useEffect(() => {
@@ -365,11 +378,14 @@ export default function Brain({ className = "" }: { className?: string }) {
       const idx = nodeIdxMap.get(selectedId);
       stateRef.current.focusTarget = idx !== undefined ? nodeNetPositions[idx] : null;
       stateRef.current.pulseBoostAt = performance.now();
+    } else if (activeTrace) {
+      stateRef.current.focusTarget = null;
+      stateRef.current.pulseBoostAt = performance.now();
     } else {
       stateRef.current.focusTarget = null;
     }
     stateRef.current.redraw();
-  }, [isNetwork, lit, selectedId, zoom, hoveredId, resetNonce]);
+  }, [isNetwork, lit, selectedId, activeTrace, zoom, hoveredId, resetNonce]);
 
   useEffect(() => {
     const el = host.current;
@@ -1062,16 +1078,24 @@ export default function Brain({ className = "" }: { className?: string }) {
       const boostFactor = boostElapsed >= 0 && boostElapsed < 2.2 ? 1 - boostElapsed / 2.2 : 0;
       const drawProgress = smoothstep(0.32, 0.94, mEase);
 
+      const traceEdges = stateRef.current.traceEdges;
       for (let i = 0; i < edgeEntries.length; i++) {
         const e = edgeEntries[i];
-        const connected = !L || (L.has(e.a) && L.has(e.b));
-        const directActive = Boolean(activeId && (e.a === activeId || e.b === activeId));
-        const reverseDir = Boolean(activeId && e.b === activeId); // always fire outward from clicked neuron!
+        const eKey = edgeKey(e.a, e.b);
+        const traceSrc = traceEdges?.get(eKey);
+        const isTraced = Boolean(traceSrc);
+        const connected = traceEdges
+          ? isTraced
+          : !L || (L.has(e.a) && L.has(e.b));
+        const directActive = isTraced || Boolean(activeId && (e.a === activeId || e.b === activeId));
+        const reverseDir = isTraced
+          ? traceSrc === e.b
+          : Boolean(activeId && e.b === activeId); // fire strictly along traced path or outward from clicked neuron!
 
         const showPulse =
           !reduce &&
           mEase > 0.45 &&
-          (directActive || (connected && (Boolean(L) || i % 2 === 0 || i % 3 === 1)));
+          (directActive || (!traceEdges && connected && (Boolean(L) || i % 2 === 0 || i % 3 === 1)));
 
         const spd = e.speed * (directActive ? 1.55 + boostFactor * 1.1 : 1);
         const rawU = (tSec * spd + e.phase) % 1;
@@ -1285,6 +1309,10 @@ export default function Brain({ className = "" }: { className?: string }) {
   }, [webglFallback]);
 
   const selectedNode = selectedId ? nodeMap.get(selectedId) ?? null : null;
+  const hoveredNode =
+    isNetwork && hoveredId && hoveredId !== selectedId && !traceOpen
+      ? nodeMap.get(hoveredId) ?? null
+      : null;
   const connectedNodes = useMemo(() => {
     if (!selectedNode) return [];
     const nbs = getNeighbors(selectedNode.id);
@@ -1294,6 +1322,7 @@ export default function Brain({ className = "" }: { className?: string }) {
   const handleReturnToBrain = () => {
     setSelectedId(null);
     setHoveredId(null);
+    setTraceOpen(false);
     setMode("all");
     setSearch("");
     setZoom(1);
@@ -1304,6 +1333,7 @@ export default function Brain({ className = "" }: { className?: string }) {
   const handleResetView = () => {
     setSelectedId(null);
     setHoveredId(null);
+    setTraceOpen(false);
     setMode("all");
     setSearch("");
     setZoom(1);
@@ -1393,10 +1423,62 @@ export default function Brain({ className = "" }: { className?: string }) {
             />
             <button
               type="button"
+              aria-pressed={traceOpen}
+              onClick={() => {
+                setSelectedId(null);
+                setTraceOpen((v) => !v);
+              }}
+              className={`mono border px-2.5 py-1.5 text-[9.5px] uppercase tracking-[0.15em] transition-colors ${
+                traceOpen
+                  ? "border-[#36d9d0] bg-[#36d9d0]/15 text-[#9bf6f0]"
+                  : "border-white/15 bg-[#0e0f14]/80 text-[#c8c4bc] hover:border-[#36d9d0]/70 hover:text-white"
+              }`}
+            >
+              Trace Path
+            </button>
+            <button
+              type="button"
               onClick={handleReturnToBrain}
               className="mono border border-[#ff9b60]/70 bg-[#ff9b60]/10 px-3 py-1.5 text-[9.5px] uppercase tracking-[0.16em] text-[#ffc099] transition-colors hover:border-[#ff9b60] hover:text-white"
             >
               Return to Brain
+            </button>
+          </div>
+        )}
+        {isNetwork && traceOpen && (
+          <div className="mt-2 flex flex-wrap items-center gap-2 border border-[#a68bff]/40 bg-[#0d0e15]/92 px-3 py-2 lg:justify-end">
+            <span className="mono text-[9px] uppercase tracking-[0.18em] text-[#c6b4ff]">Trace:</span>
+            <select
+              aria-label="Trace start node"
+              value={traceFrom}
+              onChange={(e) => setTraceFrom(e.target.value)}
+              className="mono border border-white/15 bg-[#151722] px-2 py-1 text-[9.5px] text-[#f2efe8] focus:border-[#36d9d0] focus:outline-none"
+            >
+              {neuralNodes.map((n) => (
+                <option key={n.id} value={n.id}>
+                  {n.name}
+                </option>
+              ))}
+            </select>
+            <span className="mono text-[10px] text-[#9e9a92]">→</span>
+            <select
+              aria-label="Trace destination node"
+              value={traceTo}
+              onChange={(e) => setTraceTo(e.target.value)}
+              className="mono border border-white/15 bg-[#151722] px-2 py-1 text-[9.5px] text-[#f2efe8] focus:border-[#36d9d0] focus:outline-none"
+            >
+              {neuralNodes.map((n) => (
+                <option key={n.id} value={n.id}>
+                  {n.name}
+                </option>
+              ))}
+            </select>
+            <button
+              type="button"
+              onClick={() => setTraceOpen(false)}
+              className="mono border border-white/15 px-2 py-1 text-[9px] uppercase tracking-[0.14em] text-[#c8c4bc] hover:border-white/50 hover:text-white"
+            >
+              Clear ✕
             </button>
           </div>
         )}
@@ -1501,6 +1583,63 @@ export default function Brain({ className = "" }: { className?: string }) {
               : "Click brain to reveal neural network · Drag to rotate"}
           </p>
         </div>
+        {/* Floating Trace Path breadcrumb pill */}
+        {isNetwork && traceOpen && (
+          <div className="pointer-events-none absolute left-2 top-2 z-20 flex max-w-[calc(100%-1rem)] flex-wrap items-center gap-1.5 border border-[#a68bff]/55 bg-[#0c0d14]/92 px-3 py-2 backdrop-blur-sm sm:left-3">
+            {activeTrace ? (
+              <>
+                <span className="mono mr-1 text-[9px] uppercase tracking-[0.18em] text-[#c6b4ff]">
+                  Path ({activeTrace.path.length - 1} hop{activeTrace.path.length === 2 ? "" : "s"}):
+                </span>
+                {activeTrace.path.map((pn, idx) => (
+                  <span key={pn.id} className="inline-flex items-center gap-1.5">
+                    {idx > 0 && <span className="mono text-[10px] text-white/40">→</span>}
+                    <span className="mono inline-flex items-center gap-1 text-[9.5px] uppercase tracking-[0.1em] text-white">
+                      <span
+                        className="h-1.5 w-1.5 rounded-full"
+                        style={{ backgroundColor: categoryMeta[pn.category].color }}
+                      />
+                      {pn.shortLabel || pn.name}
+                    </span>
+                  </span>
+                ))}
+              </>
+            ) : (
+              <span className="mono text-[9.5px] uppercase tracking-[0.14em] text-[#c8c4bc]">
+                Pick two different nodes to trace their connection
+              </span>
+            )}
+          </div>
+        )}
+
+        {/* Quick Hover Preview Popup (shown before clicking a node) */}
+        {hoveredNode && !selectedNode && (
+          <div
+            role="status"
+            aria-live="polite"
+            className="pointer-events-none absolute bottom-14 right-2 z-20 hidden max-w-[19rem] border bg-[#0e0f16]/94 p-3.5 text-[#f2efe8] shadow-[0_14px_40px_rgba(0,0,0,0.55)] backdrop-blur-sm sm:bottom-12 sm:right-6 sm:block"
+            style={{ borderColor: `${categoryMeta[hoveredNode.category].color}99` }}
+          >
+            <p
+              className="mono flex items-center gap-1.5 text-[8.5px] uppercase tracking-[0.2em]"
+              style={{ color: categoryMeta[hoveredNode.category].color }}
+            >
+              <span
+                className="h-1.5 w-1.5 rounded-full"
+                style={{ backgroundColor: categoryMeta[hoveredNode.category].color }}
+              />
+              {categoryMeta[hoveredNode.category].label} · Hover Preview
+            </p>
+            <p className="display mt-1 text-base font-medium text-white">{hoveredNode.name}</p>
+            <p className="mt-1 line-clamp-2 text-[11.5px] leading-relaxed text-[#cfd2dc]">
+              {hoveredNode.description}
+            </p>
+            <p className="mono mt-2 text-[8.5px] uppercase tracking-[0.15em] text-[#9e9a92]">
+              Click to open full details →
+            </p>
+          </div>
+        )}
+
         {/* Floating Contextual Node Panel — zero layout shift, always in view */}
         {isNetwork && selectedNode && (
           <div className="pointer-events-auto absolute bottom-14 left-2 right-2 z-20 max-h-[82%] overflow-y-auto sm:bottom-12 sm:left-auto sm:right-6 sm:w-[23.5rem]">
