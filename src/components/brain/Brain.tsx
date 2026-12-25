@@ -536,23 +536,48 @@ export default function Brain({ className = "" }: { className?: string }) {
     coreSprite.scale.set(2.4, 2.1, 1);
     root.add(coreSprite);
 
-    // ── 5. Interactive Biological Neuron Somas (nucleus + membrane + dendrites) ─
+    // ── 5. Realistic Multipolar / Pyramidal Cortical Neurons ───────────────
+    // Deformed organic soma + glowing nucleus + recursive 3-level dendritic arbor + synaptic spine boutons
     const nodeGlowTex = createGlowTexture("rgba(255, 255, 255, 0.98)", "rgba(255, 255, 255, 0.45)");
-    const DENDRITES_PER_NODE = isMobile ? 4 : 6;
+    const primaryDendrites = isMobile ? 4 : 6;
     const nodeEntries = neuralNodes.map((n, i) => {
       const catColor = new THREE.Color(categoryMeta[n.category].color);
+      const tipColor = catColor.clone().lerp(new THREE.Color("#ffffff"), 0.52);
       const group = new THREE.Group();
 
-      // Inner bright soma nucleus
+      // Inner bright glowing nucleus
+      const baseR = n.important ? 0.056 : 0.04;
       const nucleusMat = new THREE.MeshBasicMaterial({
         color: "#ffffff",
         transparent: true,
-        opacity: 0.92,
+        opacity: 0.94,
       });
-      const baseR = n.important ? 0.056 : 0.039;
-      const nucleus = new THREE.Mesh(new THREE.SphereGeometry(baseR * 0.56, 14, 14), nucleusMat);
+      const nucleus = new THREE.Mesh(new THREE.SphereGeometry(baseR * 0.46, 14, 14), nucleusMat);
 
-      // Outer tinted soma cell body membrane
+      // Asymmetrical sculpted pyramidal / multipolar soma cell body
+      const somaGeo = new THREE.SphereGeometry(baseR, isMobile ? 14 : 22, isMobile ? 12 : 18);
+      const sp = somaGeo.attributes.position;
+      const sv = new THREE.Vector3();
+      // Pull directions for natural teardrop / stellate lobes
+      const lobeDirs = Array.from({ length: 4 }, (_, k) => {
+        const a = hash(i * 19.1 + k * 7.3) * Math.PI * 2;
+        const cz = hash(i * 31.7 + k * 5.9) * 2 - 1;
+        const sz = Math.sqrt(Math.max(0, 1 - cz * cz));
+        return new THREE.Vector3(Math.cos(a) * sz, cz, Math.sin(a) * sz);
+      });
+      for (let vi = 0; vi < sp.count; vi++) {
+        sv.fromBufferAttribute(sp, vi);
+        const dir = sv.clone().normalize();
+        let stretch = 0.88;
+        for (const ld of lobeDirs) {
+          const d = Math.max(0, dir.dot(ld));
+          stretch += Math.pow(d, 4) * 0.34;
+        }
+        // Slight apical elongation like a cortical pyramidal neuron
+        sp.setXYZ(vi, sv.x * stretch, sv.y * (stretch + (dir.y > 0 ? dir.y * 0.22 : 0)), sv.z * stretch);
+      }
+      somaGeo.computeVertexNormals();
+
       const sphereMat = new THREE.MeshBasicMaterial({
         color: catColor,
         transparent: true,
@@ -560,51 +585,135 @@ export default function Brain({ className = "" }: { className?: string }) {
         blending: THREE.AdditiveBlending,
         depthWrite: false,
       });
-      const sphere = new THREE.Mesh(new THREE.SphereGeometry(baseR, 18, 18), sphereMat);
+      const sphere = new THREE.Mesh(somaGeo, sphereMat);
 
       // Soft membrane radiance halo
       const haloMat = new THREE.SpriteMaterial({
         map: nodeGlowTex,
         color: catColor,
         transparent: true,
-        opacity: 0.52,
+        opacity: 0.5,
         blending: THREE.AdditiveBlending,
         depthWrite: false,
       });
       const halo = new THREE.Sprite(haloMat);
-      halo.scale.setScalar(n.important ? 0.38 : 0.27);
+      halo.scale.setScalar(n.important ? 0.42 : 0.3);
 
-      // Delicate organic branching dendrites radiating from each soma
+      // Recursive 3-level organic dendritic arbor (primary -> secondary -> tertiary)
+      const dendriteVerts: number[] = [];
+      const dendriteCols: number[] = [];
+      const spineVerts: number[] = [];
+      const spineCols: number[] = [];
+      const tmpC = new THREE.Color();
+
+      const pushSeg = (a: THREE.Vector3, b: THREE.Vector3, dA: number, dB: number) => {
+        dendriteVerts.push(a.x, a.y, a.z, b.x, b.y, b.z);
+        tmpC.copy(catColor).lerp(tipColor, dA);
+        dendriteCols.push(tmpC.r, tmpC.g, tmpC.b);
+        tmpC.copy(catColor).lerp(tipColor, dB);
+        dendriteCols.push(tmpC.r, tmpC.g, tmpC.b);
+      };
+
+      const growBranch = (
+        origin: THREE.Vector3,
+        dir: THREE.Vector3,
+        len: number,
+        depth: number,
+        seed: number,
+      ) => {
+        // Curved 2-segment organic limb
+        const up = Math.abs(dir.y) > 0.9 ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 1, 0);
+        const perp = new THREE.Vector3().crossVectors(dir, up).normalize();
+        const perp2 = new THREE.Vector3().crossVectors(dir, perp).normalize();
+        const w1 = (hash(seed * 3.1) - 0.5) * len * 0.28;
+        const w2 = (hash(seed * 7.7) - 0.5) * len * 0.26;
+        const mid = origin
+          .clone()
+          .addScaledVector(dir, len * 0.52)
+          .addScaledVector(perp, w1)
+          .addScaledVector(perp2, w2 * 0.5);
+        const tip = origin
+          .clone()
+          .addScaledVector(dir, len)
+          .addScaledVector(perp, -w1 * 0.35)
+          .addScaledVector(perp2, w2);
+
+        const c0 = Math.min(1, depth * 0.34);
+        const c1 = Math.min(1, c0 + 0.16);
+        const c2 = Math.min(1, c0 + 0.32);
+        pushSeg(origin, mid, c0, c1);
+        pushSeg(mid, tip, c1, c2);
+
+        // Add tiny synaptic spines along secondary & tertiary branches
+        if (depth >= 1) {
+          spineVerts.push(mid.x, mid.y, mid.z);
+          spineCols.push(tipColor.r, tipColor.g, tipColor.b);
+          if (depth >= 2 || isMobile) {
+            spineVerts.push(tip.x, tip.y, tip.z);
+            spineCols.push(1, 1, 1);
+          }
+        }
+
+        const maxDepth = isMobile ? 1 : 2;
+        if (depth >= maxDepth) return;
+        const kids = depth === 0 ? 2 : hash(seed * 11.3) > 0.38 ? 2 : 1;
+        for (let k = 0; k < kids; k++) {
+          const sign = k === 0 ? 1 : -1;
+          const spread = 0.42 + hash(seed + k * 5.7) * 0.36;
+          const twist = (hash(seed * 2.9 + k * 9.1) - 0.5) * 0.45;
+          const nextDir = dir
+            .clone()
+            .addScaledVector(perp, sign * spread)
+            .addScaledVector(perp2, twist)
+            .normalize();
+          growBranch(tip, nextDir, len * (0.58 + hash(seed + k * 3.3) * 0.14), depth + 1, seed * 1.7 + k * 13.3 + depth);
+        }
+      };
+
+      for (let d = 0; d < primaryDendrites; d++) {
+        // One prominent apical dendrite near +Y on important neurons for pyramidal realism
+        let dir: THREE.Vector3;
+        if (d === 0 && n.important) {
+          dir = new THREE.Vector3((hash(i * 5) - 0.5) * 0.35, 1, (hash(i * 9) - 0.5) * 0.35).normalize();
+        } else {
+          const phi = hash(i * 17.3 + d * 4.1) * Math.PI * 2;
+          const cosT = hash(i * 23.7 + d * 7.9) * 2 - 1;
+          const sinT = Math.sqrt(Math.max(0, 1 - cosT * cosT));
+          dir = new THREE.Vector3(Math.cos(phi) * sinT, cosT, Math.sin(phi) * sinT);
+        }
+        const rootOffset = dir.clone().multiplyScalar(baseR * 0.78);
+        const startLen = (n.important ? 0.125 : 0.095) + hash(i * 11 + d * 3) * 0.045;
+        growBranch(rootOffset, dir, startLen, 0, i * 31.7 + d * 11.1 + 1.3);
+      }
+
+      const dendriteGeo = new THREE.BufferGeometry();
+      dendriteGeo.setAttribute("position", new THREE.Float32BufferAttribute(dendriteVerts, 3));
+      dendriteGeo.setAttribute("color", new THREE.Float32BufferAttribute(dendriteCols, 3));
       const dendriteMat = new THREE.LineBasicMaterial({
-        color: catColor,
+        vertexColors: true,
         transparent: true,
-        opacity: 0.42,
+        opacity: 0.45,
         blending: THREE.AdditiveBlending,
         depthWrite: false,
       });
-      const dendriteVerts: number[] = [];
-      for (let d = 0; d < DENDRITES_PER_NODE; d++) {
-        const phi = hash(i * 17.3 + d * 4.1) * Math.PI * 2;
-        const cosT = hash(i * 23.7 + d * 7.9) * 2 - 1;
-        const sinT = Math.sqrt(Math.max(0, 1 - cosT * cosT));
-        const dir = new THREE.Vector3(Math.cos(phi) * sinT, cosT, Math.sin(phi) * sinT);
-        const len = (n.important ? 0.16 : 0.11) + hash(i * 11 + d * 3) * 0.09;
-        // Organic curved main dendrite (3 segments)
-        const p0 = new THREE.Vector3(0, 0, 0);
-        const perp = new THREE.Vector3(-dir.z, dir.y * 0.3, dir.x).normalize();
-        const wobble = (hash(i * 5 + d * 13) - 0.5) * 0.06;
-        const p1 = dir.clone().multiplyScalar(len * 0.48).addScaledVector(perp, wobble);
-        const p2 = dir.clone().multiplyScalar(len).addScaledVector(perp, -wobble * 0.7);
-        dendriteVerts.push(p0.x, p0.y, p0.z, p1.x, p1.y, p1.z);
-        dendriteVerts.push(p1.x, p1.y, p1.z, p2.x, p2.y, p2.z);
-        // Tiny forked twig off the midpoint for authentic branching silhouette
-        const twigDir = dir.clone().addScaledVector(perp, d % 2 === 0 ? 0.55 : -0.55).normalize();
-        const p3 = p1.clone().addScaledVector(twigDir, len * 0.42);
-        dendriteVerts.push(p1.x, p1.y, p1.z, p3.x, p3.y, p3.z);
-      }
-      const dendriteGeo = new THREE.BufferGeometry();
-      dendriteGeo.setAttribute("position", new THREE.Float32BufferAttribute(dendriteVerts, 3));
       const dendrites = new THREE.LineSegments(dendriteGeo, dendriteMat);
+
+      // Tiny fluorescence synaptic spine / bouton terminals
+      const spineGeo = new THREE.BufferGeometry();
+      spineGeo.setAttribute("position", new THREE.Float32BufferAttribute(spineVerts, 3));
+      spineGeo.setAttribute("color", new THREE.Float32BufferAttribute(spineCols, 3));
+      const spineMat = new THREE.PointsMaterial({
+        size: isMobile ? 0.024 : 0.028,
+        vertexColors: true,
+        map: nodeGlowTex,
+        transparent: true,
+        opacity: 0.52,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+        sizeAttenuation: true,
+      });
+      const spines = new THREE.Points(spineGeo, spineMat);
+      dendrites.add(spines);
 
       group.add(halo, dendrites, sphere, nucleus);
       group.position.copy(nodeBrainPositions[i]);
@@ -619,15 +728,17 @@ export default function Brain({ className = "" }: { className?: string }) {
         halo,
         haloMat,
         dendriteMat,
+        spineMat,
         dendrites,
         flash: 0,
         curPos: nodeBrainPositions[i].clone(),
       };
     });
 
-    // ── 6. Organic Branched Axons & Multi-Bead Action-Potential Signals ─────
-    const SEGMENTS = 36;
-    const TAIL_BEADS = 5; // bright wavefront head + 4 decaying comet-tail sparks
+    // ── 6. Myelinated Organic Axons, Nodes of Ranvier & Synaptic Boutons ────
+    const SEGMENTS = 40;
+    const TAIL_BEADS = 6; // crisp action-potential wavefront + decaying phosphor tail
+    const RANVIER_NODES = isMobile ? 3 : 4; // glowing myelin-gap nodes along each axon
     const edgeEntries = neuralEdges
       .filter(([a, b]) => nodeIdxMap.has(a) && nodeIdxMap.has(b))
       .map(([a, b], i) => {
@@ -636,7 +747,7 @@ export default function Brain({ className = "" }: { className?: string }) {
         const baseCol = new THREE.Color(categoryMeta[neuralNodes[idxA].category].color);
         const targetCol = new THREE.Color(categoryMeta[neuralNodes[idxB].category].color);
 
-        // Inner crisp axon filament with per-vertex color gradient from source -> target neuron
+        // Primary axon core filament with dynamic pulse vertex lighting
         const posArr = new Float32Array((SEGMENTS + 1) * 3);
         const colArr = new Float32Array((SEGMENTS + 1) * 3);
         const geo = new THREE.BufferGeometry();
@@ -645,18 +756,48 @@ export default function Brain({ className = "" }: { className?: string }) {
         const mat = new THREE.LineBasicMaterial({
           vertexColors: true,
           transparent: true,
-          opacity: 0.22,
+          opacity: 0.28,
           blending: THREE.AdditiveBlending,
           depthWrite: false,
         });
         const line = new THREE.Line(geo, mat);
         root.add(line);
 
+        // Soft myelin-sheath outer fiber (slightly offset parallel curve for organic thickness)
+        const sheathArr = new Float32Array((SEGMENTS + 1) * 3);
+        const sheathGeo = new THREE.BufferGeometry();
+        sheathGeo.setAttribute("position", new THREE.BufferAttribute(sheathArr, 3));
+        const sheathMat = new THREE.LineBasicMaterial({
+          color: baseCol.clone().lerp(targetCol, 0.5),
+          transparent: true,
+          opacity: 0.14,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false,
+        });
+        const sheath = new THREE.Line(sheathGeo, sheathMat);
+        root.add(sheath);
+
+        // Nodes of Ranvier glints (subtle saltatory conduction hotspots along axon)
+        const ranvierSprites = Array.from({ length: RANVIER_NODES }, (_, rIdx) => {
+          const rMat = new THREE.SpriteMaterial({
+            map: nodeGlowTex,
+            color: baseCol.clone().lerp(targetCol, (rIdx + 1) / (RANVIER_NODES + 1)),
+            transparent: true,
+            opacity: 0,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false,
+          });
+          const sp = new THREE.Sprite(rMat);
+          sp.scale.setScalar(0.055);
+          root.add(sp);
+          return { sprite: sp, mat: rMat, t: (rIdx + 1) / (RANVIER_NODES + 1) };
+        });
+
         // Comet-tail action potential sprites traveling along the axon
         const tailSprites = Array.from({ length: TAIL_BEADS }, (_, k) => {
           const pMat = new THREE.SpriteMaterial({
             map: nodeGlowTex,
-            color: k === 0 ? "#ffffff" : baseCol.clone().lerp(new THREE.Color("#ffffff"), 0.55 - k * 0.1),
+            color: k === 0 ? "#ffffff" : baseCol.clone().lerp(new THREE.Color("#ffffff"), 0.58 - k * 0.08),
             transparent: true,
             opacity: 0,
             blending: THREE.AdditiveBlending,
@@ -668,10 +809,10 @@ export default function Brain({ className = "" }: { className?: string }) {
           return { sprite: sp, mat: pMat };
         });
 
-        const speed = 0.28 + hash(i + 7) * 0.28;
+        const speed = 0.28 + hash(i + 7) * 0.3;
         const phase = hash(i * 3.1 + 11);
         const bendSign = i % 2 === 0 ? 1 : -1;
-        const wobbleAmp = 0.08 + hash(i * 9.3) * 0.1;
+        const wobbleAmp = 0.1 + hash(i * 9.3) * 0.12;
         return {
           a,
           b,
@@ -684,6 +825,11 @@ export default function Brain({ className = "" }: { className?: string }) {
           colArr,
           mat,
           line,
+          sheathGeo,
+          sheathArr,
+          sheathMat,
+          sheath,
+          ranvierSprites,
           tailSprites,
           speed,
           phase,
@@ -763,6 +909,7 @@ export default function Brain({ className = "" }: { className?: string }) {
       cubicScratch.v3.copy(tmpB);
 
       const arr = e.posArr;
+      const sArr = e.sheathArr;
       const cArr = e.colArr;
       for (let s = 0; s <= SEGMENTS; s++) {
         const t = s / SEGMENTS;
@@ -771,17 +918,24 @@ export default function Brain({ className = "" }: { className?: string }) {
         arr[s * 3 + 1] = tmpP.y;
         arr[s * 3 + 2] = tmpP.z;
 
+        // Subtle organic myelin-sheath thickness offset along normal
+        const taper = Math.sin(t * Math.PI) * 0.011 * m;
+        sArr[s * 3] = tmpP.x + tmpPerp.x * taper;
+        sArr[s * 3 + 1] = tmpP.y + tmpPerp.y * taper;
+        sArr[s * 3 + 2] = tmpP.z + tmpPerp.z * taper;
+
         // Brighten the axon fiber directly underneath the passing action potential!
         const dPulse = pulseU >= 0 ? Math.abs(t - pulseU) : 99;
         const glow = pulseU >= 0 ? Math.exp(-dPulse * dPulse * 38) * pulseStrength : 0;
-        tmpCol.copy(e.baseCol).lerp(e.targetCol, t).lerp(whiteCol, Math.min(1, glow * 0.92));
-        const boost = 1 + glow * 1.4;
+        tmpCol.copy(e.baseCol).lerp(e.targetCol, t).lerp(whiteCol, Math.min(1, glow * 0.94));
+        const boost = 1 + glow * 1.5;
         cArr[s * 3] = Math.min(1, tmpCol.r * boost);
         cArr[s * 3 + 1] = Math.min(1, tmpCol.g * boost);
         cArr[s * 3 + 2] = Math.min(1, tmpCol.b * boost);
       }
       e.geo.attributes.position.needsUpdate = true;
       e.geo.attributes.color.needsUpdate = true;
+      e.sheathGeo.attributes.position.needsUpdate = true;
     };
 
     const draw = (ts = performance.now()) => {
@@ -890,9 +1044,12 @@ export default function Brain({ className = "" }: { className?: string }) {
           ? Math.min(1, (isExact ? 0.95 : isLit ? 0.56 : 0.06) * (0.3 + reveal * 0.7) + flashBoost * 0.52)
           : 0.08 + hoverSmooth * 0.2;
         entry.dendriteMat.opacity = isNetworkRef.current
-          ? Math.min(0.85, (isExact ? 0.78 : isLit ? 0.44 : 0.05) * smoothstep(0.35, 0.85, mEase) + flashBoost * 0.38)
+          ? Math.min(0.9, (isExact ? 0.85 : isLit ? 0.5 : 0.06) * smoothstep(0.32, 0.82, mEase) + flashBoost * 0.42)
           : 0;
-        entry.dendrites.rotation.y += reduce ? 0 : dt * 0.04 * (i % 2 === 0 ? 1 : -1);
+        entry.spineMat.opacity = isNetworkRef.current
+          ? Math.min(0.95, (isExact ? 0.9 : isLit ? 0.58 : 0.05) * smoothstep(0.45, 0.9, mEase) + flashBoost * 0.45)
+          : 0;
+        entry.dendrites.rotation.y += reduce ? 0 : dt * 0.032 * (i % 2 === 0 ? 1 : -1);
 
         const s =
           (isExact ? 1.48 : isLit && L ? 1.2 : entry.node.important ? 1.06 : 0.9) +
@@ -936,15 +1093,28 @@ export default function Brain({ className = "" }: { className?: string }) {
         // Reveal connections smoothly outward from 0 -> full curve
         const segCount = Math.floor((SEGMENTS + 1) * (mEase < 0.05 ? 0 : drawProgress));
         e.geo.setDrawRange(0, segCount);
+        e.sheathGeo.setDrawRange(0, segCount);
 
         const baseOp = directActive
-          ? 0.9
+          ? 0.92
           : L
             ? connected
-              ? 0.56
+              ? 0.58
               : 0.04
-            : 0.28;
+            : 0.3;
         e.mat.opacity = baseOp * drawProgress;
+        e.sheathMat.opacity = (directActive ? 0.38 : L ? (connected ? 0.18 : 0.015) : 0.12) * drawProgress;
+
+        // Nodes of Ranvier saltatory-conduction glints flare as the action potential passes each gap!
+        for (let r = 0; r < e.ranvierSprites.length; r++) {
+          const rs = e.ranvierSprites[r];
+          cubicScratch.getPoint(rs.t, rs.sprite.position);
+          const distR = showPulse ? Math.abs(headU - rs.t) : 99;
+          const jump = showPulse ? Math.exp(-distR * distR * 95) : 0;
+          rs.mat.opacity =
+            drawProgress * (connected ? 0.14 + jump * (directActive ? 0.82 : 0.55) : 0.02);
+          rs.sprite.scale.setScalar((directActive ? 0.075 : 0.05) + jump * 0.085);
+        }
 
         // Position bright wavefront + decaying comet tail along the curved axon
         for (let k = 0; k < e.tailSprites.length; k++) {
